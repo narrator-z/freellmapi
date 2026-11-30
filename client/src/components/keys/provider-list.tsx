@@ -165,6 +165,16 @@ export function ProviderList({ onAddKey }: { onAddKey: (platform?: Platform) => 
     },
   })
 
+  // Operator-controlled recovery after APINex daily website visit.
+  // Only APINex check-in cooldowns are cleared; actual quotas remain enforced.
+  const resumeCheckinKey = useMutation({
+    mutationFn: (keyId: number) => apiFetch<{ cleared: number }>(`/api/keys/${keyId}/cooldowns/checkin`, { method: 'DELETE' }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['keys'] })
+      queryClient.invalidateQueries({ queryKey: ['health'] })
+    },
+  })
+
   const checkKey = useMutation({
     mutationFn: (keyId: number) => apiFetch(`/api/health/check/${keyId}`, { method: 'POST' }),
     onSuccess: (_data, keyId) => {

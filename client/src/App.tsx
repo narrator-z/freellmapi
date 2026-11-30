@@ -511,6 +511,7 @@ function App() {
                 <Toaster />
                 <CommandPalette />
                 <UpdateReminder />
+                <NewBuildPrompt />
               </AppShell>
             </AuthGate>
           </BrowserRouter>

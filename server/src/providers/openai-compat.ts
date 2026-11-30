@@ -484,7 +484,7 @@ export class OpenAICompatProvider extends BaseProvider {
         out._routed_via = { platform: this.platform, model: modelId };
         return out;
       }
-      const errText = this.upstreamErrorText(err, res);
+      const errText = extractUpstreamErrorText(err, res);
       if ('max_tokens' in maxTokensField && isMaxTokensUnsupportedError(res.status, err, errText)) {
         console.log(`[${this.name}] 400 on max_tokens; retrying with max_completion_tokens (#2056)`);
         return this.chatCompletionInternal(apiKey, messages, modelId, options, quotaContext, true);
@@ -642,7 +642,7 @@ export class OpenAICompatProvider extends BaseProvider {
         yield { ...base, choices: [{ index: 0, delta: {}, finish_reason: 'tool_calls' }] };
         return;
       }
-      const errText = this.upstreamErrorText(err, res);
+      const errText = extractUpstreamErrorText(err, res);
       if ('max_tokens' in maxTokensField && isMaxTokensUnsupportedError(res.status, err, errText)) {
         console.log(`[${this.name}] 400 on max_tokens; retrying with max_completion_tokens (stream, #2056)`);
         yield* this.streamChatCompletionInternal(apiKey, messages, modelId, options, quotaContext, true);
