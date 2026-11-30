@@ -59,7 +59,16 @@
     "emailChanged": "E-mail alterado com sucesso.",
     "passwordReset": "Senha redefinida com sucesso. Por favor, entre novamente.",
     "resetCodeDockerHint": "Está usando Docker? O código está no log do contêiner: docker logs <container>.",
-    "desktopSessionFailed": "O painel não conseguiu entrar no servidor local. Feche o FreeLLMAPI e abra-o novamente."
+    "desktopSessionFailed": "O painel não conseguiu entrar no servidor local. Feche o FreeLLMAPI e abra-o novamente.",
+    "signInWithSso": "Entrar com {provider}",
+    "orContinueWithPassword": "ou continuar com e-mail",
+    "reverifyWithSso": "Verificar novamente com {provider}",
+    "oidcReauthHint": "Confirme sua identidade com {provider} para acessar chaves em texto simples.",
+    "oidcReauthSuccess": "Identidade verificada pelos próximos 5 minutos.",
+    "oidcErrorNotAllowed": "Sua conta não tem permissão para entrar neste painel.",
+    "oidcErrorUnverifiedEmail": "Seu provedor de identidade precisa verificar seu e-mail antes de entrar.",
+    "oidcErrorNoAccount": "Nenhuma conta correspondente existe e o provisionamento automático está desativado.",
+    "oidcErrorFailed": "Falha no login único. Tente novamente."
   },
   "common": {
     "save": "Salvar",
@@ -170,7 +179,12 @@
     "updateNow": "Atualizar agora",
     "updatingContainer": "Baixando a nova imagem e reiniciando. Esta página recarrega quando o FreeLLMAPI voltar.",
     "updateNowFailed": "O atualizador não aceitou a solicitação. Verifique se o contêiner watchtower está em execução.",
-    "updateNowTimeout": "O FreeLLMAPI não reiniciou após 5 minutos. Verifique os logs do contêiner watchtower."
+    "updateNowTimeout": "O FreeLLMAPI não reiniciou após 5 minutos. Verifique os logs do contêiner watchtower.",
+    "injectSystemDate": "Data do sistema no prompt",
+    "injectSystemDateHelp": "Adiciona a data UTC atual (YYYY-MM-DD) ao início do prompt do sistema para ajudar modelos na busca na web. Ignorado se o cliente já incluir uma data.",
+    "injectSystemDateOff": "Desativado",
+    "injectSystemDateWebSearch": "Busca web",
+    "injectSystemDateAlways": "Sempre"
   },
   "models": {
     "title": "Modelos",
@@ -300,7 +314,8 @@
     "keySelection": "Seleção de chave",
     "keySelectionAuto": "Automática",
     "keySelectionLeastRemaining": "Menor restante",
-    "keySelectionHint": "Como escolher entre várias chaves do mesmo provedor. Automática mantém o rodízio atual; Menor restante ordena as chaves pela cota observada e tenta primeiro a que tem mais sobrando.",
+    "keySelectionRoundRobin": "Rodízio",
+    "keySelectionHint": "Como escolher entre várias chaves do mesmo provedor. Automática mantém o rodízio atual; Menor restante ordena as chaves pela cota observada e tenta primeiro a que tem mais sobrando. Rodízio usa as chaves uma de cada vez, uma solicitação para cada.",
     "cooldownCeiling": "Resfriamento automático máximo",
     "cooldownCeilingHint": "Limita por quanto tempo as próprias estimativas do roteador podem afastar um par de chave e modelo com falhas. A escada normalmente sobe 2 min, 10 min, 1 h, 24 h, e erros de crédito ou de nível afastam por um dia. Tempos de nova tentativa informados pelo provedor nunca são encurtados.",
     "cooldownCeilingDefault": "Padrão (até 24 h)",
@@ -488,6 +503,9 @@
     "customDisplayNameOptional": "opcional",
     "customFamily": "Família",
     "customFamilyPlaceholder": "padrão: id do modelo",
+    "customEmbeddingInputType": "Input type",
+    "customEmbeddingInputTypeUnset": "Not specified",
+    "customEmbeddingInputTypeNone": "None (symmetric)",
     "customApiKey": "Chave de API",
     "customCapabilities": "Recursos",
     "addModel": "Adicionar modelo",
@@ -560,6 +578,7 @@
     "lastWorkedHint": "Último funcionamento: {when}",
     "lastWorkedNever": "Ainda não atendeu nenhuma requisição nem passou em uma verificação",
     "noAutoCheckHint": "Este provedor não permite verificações automáticas de chave. A chave fica saudável depois de atender a primeira solicitação.",
+    "noAutoCheckQuotaHint": "Este provedor não consegue verificar uma chave sem gastar cota, então a chave fica sem verificação até atender sua primeira solicitação. Não há nada de errado com a chave.",
     "noModelsYetHint": "Seu catálogo ainda não tem modelos deste provedor, então não há nada para ela atender.",
     "proxyEnvHintBefore": "Também configurável pela variável de ambiente ",
     "proxyEnvHintAfter": " (tem precedência). Deixe em branco para desativar. Exemplos:",
@@ -998,7 +1017,8 @@
     "tokMax": "{tokens} tok máx.",
     "emptyTitle": "Ainda sem modelos de embeddings",
     "emptyDesc": "As famílias de embeddings aparecem aqui quando você adiciona uma chave de provedor com suporte a embeddings.",
-    "dragToReorder": "Arraste para reordenar o provedor"
+    "dragToReorder": "Arraste para reordenar o provedor",
+    "inputTypeTitle": "Asymmetric embedding model: this side of the vector space is sent as input_type."
   },
   "fusion": {
     "title": "Fusão",

@@ -19,6 +19,7 @@ import { ModelScopeProvider } from './modelscope.js';
 import { PollinationsProvider } from './pollinations.js';
 import { ZhipuProvider } from './zhipu.js';
 import { PuterProvider } from './puter.js';
+import { NutrientProvider } from './nutrient.js';
 import { SailProvider } from './sail.js';
 import { AclideProvider } from './aclide.js';
 import { SpekaProvider } from './speka.js';
@@ -36,6 +37,7 @@ import { JamaiProvider } from './jamai.js';
 import { NabhProvider } from './nabh.js';
 import { ZroProvider } from './zro.js';
 import { NovaiProvider } from './novai.js';
+import { ApifyProvider } from './apify.js';
 import { FreeInferenceProvider } from './freeinference.js';
 import { FreeModelProvider } from './freemodel.js';
 import { ElectronHubProvider } from './electronhub.js';
@@ -52,6 +54,7 @@ import { TypecastProvider, CartesiaProvider } from './voice-gateways.js';
 import { SilvrProvider } from './silvr.js';
 import { FreeTtsProvider } from './freetts.js';
 import { FreeAiProvider } from './freeai.js';
+import { RoboflowProvider } from './roboflow.js';
 import { BlazeProvider } from './blaze.js';
 import { LucidityProvider } from './lucidity.js';
 import { AirforceProvider } from './airforce.js';
@@ -96,6 +99,9 @@ function register(provider: BaseProvider) {
 register(new GoogleProvider({ timeoutMs: 60_000 }));
 register(new KeylessDecisionProvider('halx', 'HAL-X'));
 register(new KeylessDecisionProvider('aisense', 'AI SENSE'));
+register(new KeylessDecisionProvider('classifierdev', 'classifier.dev'));
+register(new KeylessDecisionProvider('tanod', 'Tanod'));
+register(new NutrientProvider());
 
 // google-ai-studio — v1-lineage fork platform (source: cheahjs) with broader
 // Gemini/Gemma coverage than the canonical 'google' list. Same native Gemini
@@ -159,6 +165,7 @@ register(new JamaiProvider());
 register(new NabhProvider());
 register(new ZroProvider());
 register(new NovaiProvider());
+register(new ApifyProvider());
 register(new FreeInferenceProvider());
 register(new FreeModelProvider());
 register(new BeatApiProvider());
@@ -191,6 +198,7 @@ register(new SilvrProvider());
 register(new FreeTtsProvider());
 register(new FreeAiProvider());
 register(new BlazeProvider());
+register(new RoboflowProvider());
 // Five more OpenAI-compatible gateways. Each pins the response model to the
 // requested route (502 on substitution); rows stay in the hosted catalog.
 register(new LucidityProvider());

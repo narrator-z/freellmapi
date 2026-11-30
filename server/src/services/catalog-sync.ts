@@ -181,6 +181,18 @@ interface CatalogEmbedding {
   priority: number;
   enabled: boolean;
   quotaLabel: string;
+  /** Optional per-model rate-limit windows, the embedding counterpart of
+   *  `CatalogModel.limits`. The chat catalogue carries these under a nested
+   *  `limits` object because one chat model has one row; an embedding entry is
+   *  already per-provider, so the four windows sit flat on the entry and stay
+   *  absent until the catalogue actually knows them. Absent/null = "no
+   *  opinion", i.e. the column stays NULL and nothing is throttled — which is
+   *  exactly how every row behaved before these columns existed, so an older
+   *  catalogue that never publishes them keeps syncing unchanged. */
+  rpm?: number | null;
+  rpd?: number | null;
+  tpm?: number | null;
+  tpd?: number | null;
 }
 
 interface CatalogTranscriptionModel {
@@ -352,6 +364,18 @@ export function catalogShapeProblems(value: unknown): string[] {
     if (!num(m?.dimensions)) return 'dimensions is not a number';
     if (!num(m?.priority)) return 'priority is not a number';
     if (!bool(m?.enabled)) return 'enabled is not a boolean';
+    // The four rate-limit windows are OPTIONAL (an older catalogue omits them
+    // entirely) and nullable (the catalogue may know a model has no published
+    // cap). A present value has to be a whole, non-negative count of
+    // requests/tokens — a string here would land in an INTEGER column and
+    // silently coerce, so reject the payload instead of storing nonsense.
+    for (const key of ['rpm', 'rpd', 'tpm', 'tpd'] as const) {
+      const value = m?.[key];
+      if (value === undefined || value === null) continue;
+      if (!num(value) || !Number.isInteger(value) || value < 0) {
+        return `${key} is not a non-negative integer`;
+      }
+    }
     return null;
   });
   each('transcriptionModels', (m) => {
@@ -443,7 +467,10 @@ function isCatalog(value: unknown): value is Catalog {
  *  - rows the user created (models.source = 'user': custom providers,
  *    declarative config, admin adds) are never updated, never deleted, and
  *    never adopted — on a platform:model_id collision the user row wins and
- *    the catalog entry is skipped outright;
+ *    the catalog entry is skipped outright; the same rule now applies to
+ *    embedding_models.source, so an embedding model the operator registered
+ *    on a native platform survives a catalog that does not list it;
+ *    media_models.source follows the same rule for every media modality;
  *  - catalog models the user deleted stay deleted via tombstones, while models
  *    auto-retired from an upstream 410/end-of-life response (#634) are only
  *    disabled — a catalog that still lists them lifts the retirement;
@@ -547,7 +574,7 @@ function applyCatalogInner(db: Db, catalog: Catalog): NonNullable<SyncResult['co
   `);
 
   // Generative-media models go to their own table (never the chat router's pool).
-  const selectMedia = db.prepare('SELECT id, enabled FROM media_models WHERE platform = ? AND model_id = ?');
+  const selectMedia = db.prepare('SELECT id, enabled, source FROM media_models WHERE platform = ? AND model_id = ?');
   const updateMedia = db.prepare(`
     UPDATE media_models SET
       display_name = @displayName, modality = @modality, priority = @priority,
@@ -555,8 +582,8 @@ function applyCatalogInner(db: Db, catalog: Catalog): NonNullable<SyncResult['co
     WHERE id = @id
   `);
   const insertMedia = db.prepare(`
-    INSERT INTO media_models (platform, model_id, display_name, modality, priority, enabled, quota_label, meta_json)
-    VALUES (@platform, @modelId, @displayName, @modality, @priority, @enabled, @quotaLabel, @metaJson)
+    INSERT INTO media_models (platform, model_id, display_name, modality, priority, enabled, quota_label, meta_json, source)
+    VALUES (@platform, @modelId, @displayName, @modality, @priority, @enabled, @quotaLabel, @metaJson, 'catalog')
   `);
   // Transcription rows share media_models but carry adapter metadata in
   // meta_json (subtitle capability, upload ceiling, request flavor).
@@ -567,26 +594,27 @@ function applyCatalogInner(db: Db, catalog: Catalog): NonNullable<SyncResult['co
     WHERE id = @id
   `);
   const insertTranscription = db.prepare(`
-    INSERT INTO media_models (platform, model_id, display_name, modality, priority, enabled, quota_label, meta_json)
-    VALUES (@platform, @modelId, @displayName, 'transcription', @priority, @enabled, @quotaLabel, @metaJson)
+    INSERT INTO media_models (platform, model_id, display_name, modality, priority, enabled, quota_label, meta_json, source)
+    VALUES (@platform, @modelId, @displayName, 'transcription', @priority, @enabled, @quotaLabel, @metaJson, 'catalog')
   `);
   const selectEmbedding = db.prepare(
-    'SELECT id, enabled FROM embedding_models WHERE platform = ? AND model_id = ?',
+    'SELECT id, enabled, source FROM embedding_models WHERE platform = ? AND model_id = ?',
   );
   const updateEmbedding = db.prepare(`
     UPDATE embedding_models SET
       family = @family, display_name = @displayName, dimensions = @dimensions,
       max_input_tokens = @maxInputTokens, priority = @priority,
-      quota_label = @quotaLabel, enabled = @enabled
+      quota_label = @quotaLabel, enabled = @enabled,
+      rpm_limit = @rpm, rpd_limit = @rpd, tpm_limit = @tpm, tpd_limit = @tpd
     WHERE id = @id
   `);
   const insertEmbedding = db.prepare(`
     INSERT INTO embedding_models
       (family, platform, model_id, display_name, dimensions, max_input_tokens,
-       priority, enabled, quota_label)
+       priority, enabled, quota_label, rpm_limit, rpd_limit, tpm_limit, tpd_limit, source)
     VALUES
       (@family, @platform, @modelId, @displayName, @dimensions, @maxInputTokens,
-       @priority, @enabled, @quotaLabel)
+       @priority, @enabled, @quotaLabel, @rpm, @rpd, @tpm, @tpd, 'catalog')
   `);
 
   const apply = db.transaction(() => {
@@ -615,7 +643,8 @@ function applyCatalogInner(db: Db, catalog: Catalog): NonNullable<SyncResult['co
         }
         if (isCatalogModelTombstoned(db, 'media', m.platform, m.modelId)) continue;
         inMediaCatalog.add(`${m.platform}:${m.modelId}`);
-        const mrow = selectMedia.get(m.platform, m.modelId) as { id: number; enabled: number } | undefined;
+        const mrow = selectMedia.get(m.platform, m.modelId) as { id: number; enabled: number; source: string } | undefined;
+        if (mrow && mrow.source === 'user') continue;
         // Generative-media meta carries only the adapter request flavor today;
         // a row without one stores NULL so the adapter keeps its default.
         const mmeta: Record<string, unknown> = {};
@@ -720,7 +749,8 @@ function applyCatalogInner(db: Db, catalog: Catalog): NonNullable<SyncResult['co
           quotaLabel: m.quotaLabel ?? '',
           metaJson: meta,
         };
-        const row = selectMedia.get(m.platform, m.modelId) as { id: number; enabled: number } | undefined;
+        const row = selectMedia.get(m.platform, m.modelId) as { id: number; enabled: number; source: string } | undefined;
+        if (row && row.source === 'user') continue;
         if (row) {
           const enabled = m.enabled ? row.enabled : 0;
           updateMedia.run({ ...fields, id: row.id, enabled });
@@ -761,7 +791,8 @@ function applyCatalogInner(db: Db, catalog: Catalog): NonNullable<SyncResult['co
           quotaLabel: e.quotaLabel ?? '',
           metaJson: JSON.stringify(meta),
         };
-        const row = selectMedia.get(e.platform, e.engineId) as { id: number; enabled: number } | undefined;
+        const row = selectMedia.get(e.platform, e.engineId) as { id: number; enabled: number; source: string } | undefined;
+        if (row && row.source === 'user') continue;
         if (row) {
           const enabled = e.enabled ? row.enabled : 0;
           updateMedia.run({ ...fields, id: row.id, enabled });
@@ -779,13 +810,14 @@ function applyCatalogInner(db: Db, catalog: Catalog): NonNullable<SyncResult['co
       if (specialistTask(m.modelId, m.platform) !== m.task) { counts.skippedUnknownPlatform++; continue; }
       if (isCatalogModelTombstoned(db, 'media', m.platform, m.modelId)) continue;
       specialistIds.add(m.modelId);
-      const row = selectMedia.get(m.platform, m.modelId) as {id:number;enabled:number}|undefined;
+      const row = selectMedia.get(m.platform, m.modelId) as {id:number;enabled:number;source:string}|undefined;
+      if (row && row.source === 'user') continue;
       const fields = {displayName:m.displayName, modality:m.task, priority:0, quotaLabel:m.quotaLabel ?? '', metaJson:null};
       if (row) { updateMedia.run({...fields, id:row.id, enabled:m.enabled ? row.enabled : 0}); counts.updated++; }
       else { insertMedia.run({...fields, platform:m.platform, modelId:m.modelId, enabled:m.enabled ? 1 : 0}); counts.inserted++; }
     }
     // A downgrade to a free snapshot lacking the registry must revoke these rows.
-    for (const row of db.prepare("SELECT id,model_id FROM media_models WHERE platform IN ('ovh','cloudflare','xkiro') AND modality IN ('translation','summarization')").all() as {id:number;model_id:string}[]) {
+    for (const row of db.prepare("SELECT id,model_id FROM media_models WHERE platform IN ('ovh','cloudflare','xkiro') AND modality IN ('translation','summarization') AND source = 'catalog'").all() as {id:number;model_id:string}[]) {
       if (!specialistIds.has(row.model_id)) { db.prepare('DELETE FROM media_models WHERE id=?').run(row.id); counts.removed++; }
     }
 
@@ -809,7 +841,8 @@ function applyCatalogInner(db: Db, catalog: Catalog): NonNullable<SyncResult['co
           quotaLabel: m.quotaLabel ?? '',
           metaJson: JSON.stringify(meta),
         };
-        const row = selectMedia.get(m.platform, m.modelId) as { id: number; enabled: number } | undefined;
+        const row = selectMedia.get(m.platform, m.modelId) as { id: number; enabled: number; source: string } | undefined;
+        if (row && row.source === 'user') continue;
         if (row) {
           const enabled = m.enabled ? row.enabled : 0;
           updateMedia.run({ ...fields, id: row.id, enabled });
@@ -830,7 +863,11 @@ function applyCatalogInner(db: Db, catalog: Catalog): NonNullable<SyncResult['co
           continue;
         }
         inEmbeddingCatalog.add(`${m.platform}:${m.modelId}`);
-        const row = selectEmbedding.get(m.platform, m.modelId) as { id: number; enabled: number } | undefined;
+        const row = selectEmbedding.get(m.platform, m.modelId) as { id: number; enabled: number; source: string } | undefined;
+        // A row the operator owns wins outright, exactly like the chat path:
+        // the catalog neither clobbers its metadata nor adopts it, and the
+        // prune below leaves it alone because it is not source='catalog'.
+        if (row && row.source === 'user') continue;
         const fields = {
           family: m.family,
           displayName: m.displayName,
@@ -838,6 +875,13 @@ function applyCatalogInner(db: Db, catalog: Catalog): NonNullable<SyncResult['co
           maxInputTokens: m.maxInputTokens,
           priority: m.priority,
           quotaLabel: m.quotaLabel,
+          // Catalogue metadata always wins, exactly like the chat path: a
+          // published cap replaces whatever the row carried, and an omitted
+          // one writes NULL ("no opinion") rather than reviving an old value.
+          rpm: m.rpm ?? null,
+          rpd: m.rpd ?? null,
+          tpm: m.tpm ?? null,
+          tpd: m.tpd ?? null,
         };
         if (row) {
           const enabled = m.enabled ? row.enabled : 0; // catalog and local disables both win
@@ -877,7 +921,8 @@ function applyCatalogInner(db: Db, catalog: Catalog): NonNullable<SyncResult['co
           quotaLabel: m.quotaLabel ?? '',
           metaJson: Object.keys(meta).length > 0 ? JSON.stringify(meta) : null,
         };
-        const row = selectMedia.get(m.platform, m.modelId) as { id: number; enabled: number } | undefined;
+        const row = selectMedia.get(m.platform, m.modelId) as { id: number; enabled: number; source: string } | undefined;
+        if (row && row.source === 'user') continue;
         if (row) {
           const enabled = m.enabled ? row.enabled : 0; // catalog and local disables both win
           updateTranscription.run({ ...fields, id: row.id, enabled });
@@ -966,6 +1011,8 @@ function applyCatalogInner(db: Db, catalog: Catalog): NonNullable<SyncResult['co
     counts.removed += (db.prepare('DELETE FROM embedding_models WHERE key_id IS NOT NULL AND key_id NOT IN (SELECT id FROM api_keys)').run().changes as number);
     counts.removed += (db.prepare('DELETE FROM media_models WHERE key_id IS NOT NULL AND key_id NOT IN (SELECT id FROM api_keys)').run().changes as number);
 
+    // Every media prune below only considers source='catalog' rows: a media
+    // row the operator registered on a native platform is never deleted here.
     // Remove media models the catalog no longer lists (own table, no
     // fallback_config). Deliberately an ALLOWLIST of the two modalities that
     // `models[]` maintains, not "everything except transcription": video and
@@ -974,7 +1021,7 @@ function applyCatalogInner(db: Db, catalog: Catalog): NonNullable<SyncResult['co
     // to a `!=` filter would silently delete every video row on the first sync
     // from an older catalog.
     const mediaCandidates = db
-      .prepare("SELECT id, platform, model_id FROM media_models WHERE modality IN ('image', 'audio')")
+      .prepare("SELECT id, platform, model_id FROM media_models WHERE modality IN ('image', 'audio') AND source = 'catalog'")
       .all() as { id: number; platform: string; model_id: string }[];
     const deleteMedia = db.prepare('DELETE FROM media_models WHERE id = ?');
     for (const c of mediaCandidates) {
@@ -989,7 +1036,7 @@ function applyCatalogInner(db: Db, catalog: Catalog): NonNullable<SyncResult['co
     // snapshot. An older catalog cannot know whether a video row was retired.
     if (catalog.videoModels) {
       const videoCandidates = db
-        .prepare("SELECT id, platform, model_id FROM media_models WHERE modality = 'video'")
+        .prepare("SELECT id, platform, model_id FROM media_models WHERE modality = 'video' AND source = 'catalog'")
         .all() as { id: number; platform: string; model_id: string }[];
       for (const c of videoCandidates) {
         if (!VIDEO_PLATFORMS.has(c.platform)) continue;
@@ -1005,7 +1052,7 @@ function applyCatalogInner(db: Db, catalog: Catalog): NonNullable<SyncResult['co
     // and never pruned.
     if (catalog.searchEngines) {
       const searchCandidates = db
-        .prepare('SELECT id, platform, model_id FROM media_models WHERE modality = ?')
+        .prepare("SELECT id, platform, model_id FROM media_models WHERE modality = ? AND source = 'catalog'")
         .all(SEARCH_MODALITY) as { id: number; platform: string; model_id: string }[];
       for (const c of searchCandidates) {
         if (!SEARCH_ENGINE_PLATFORMS.has(c.platform)) continue;
@@ -1020,7 +1067,7 @@ function applyCatalogInner(db: Db, catalog: Catalog): NonNullable<SyncResult['co
     // snapshot (same rule as search engines).
     if (catalog.decisionModels) {
       const decisionCandidates = db
-        .prepare('SELECT id, platform, model_id FROM media_models WHERE modality = ?')
+        .prepare("SELECT id, platform, model_id FROM media_models WHERE modality = ? AND source = 'catalog'")
         .all(DECISION_MODALITY) as { id: number; platform: string; model_id: string }[];
       for (const c of decisionCandidates) {
         if (!CATALOG_DECISION_PLATFORMS.has(c.platform)) continue;
@@ -1036,7 +1083,7 @@ function applyCatalogInner(db: Db, catalog: Catalog): NonNullable<SyncResult['co
     // image/audio rows are never touched by it.
     if (catalog.transcriptionModels) {
       const sttCandidates = db
-        .prepare("SELECT id, platform, model_id FROM media_models WHERE modality = 'transcription'")
+        .prepare("SELECT id, platform, model_id FROM media_models WHERE modality = 'transcription' AND source = 'catalog'")
         .all() as { id: number; platform: string; model_id: string }[];
       for (const c of sttCandidates) {
         if (!TRANSCRIPTION_PLATFORMS.has(c.platform)) continue;
@@ -1053,11 +1100,29 @@ function applyCatalogInner(db: Db, catalog: Catalog): NonNullable<SyncResult['co
     // untouched". The JS truthy check on a non-empty array object would
     // misfire on `[]`, wiping the seeded rows; gate on length instead.
     if (catalog.embeddings && catalog.embeddings.length > 0) {
+      // Ownership is decided by the `source` provenance column, exactly as it
+      // is for the chat `models` table: only rows the catalog itself created
+      // are prune candidates. A row the operator registered on a NATIVE
+      // platform (source='user') is never deleted here, no matter what its
+      // platform or key_id says.
+      //
+      // The old guard could only fall back on `platform != 'custom' AND
+      // key_id IS NULL`, because embedding_models had no size_label and so no
+      // way to tell a hand-added row from a catalog row. That made every
+      // natively-registered embedding model indistinguishable from a
+      // catalog-owned one, and the next sync deleted it if the signed catalog
+      // did not list it — which is how nvidia/nemotron-3.5-embed-1b was lost.
+      // That model could not even be registered as a custom endpoint (NVIDIA's
+      // 3.5 family is asymmetric and rejects the custom probe with HTTP 400
+      // "'input_type' parameter is required for asymmetric models"), so
+      // binding it to a key was the only way to keep it alive.
       const embeddingCandidates = db
         .prepare(`
           SELECT id, platform, model_id
             FROM embedding_models
-           WHERE platform != 'custom' AND key_id IS NULL
+           WHERE platform != 'custom'
+             AND key_id IS NULL
+             AND source = 'catalog'
         `)
         .all() as { id: number; platform: string; model_id: string }[];
       const deleteEmbedding = db.prepare('DELETE FROM embedding_models WHERE id = ?');

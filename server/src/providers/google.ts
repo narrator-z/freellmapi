@@ -589,6 +589,7 @@ export interface GoogleProviderOptions {
 export class GoogleProvider extends BaseProvider {
   readonly platform: Platform;
   readonly name: string;
+  override get apiBaseUrl(): string { return API_BASE; }
   private readonly timeoutMs: number;
 
   constructor(opts: GoogleProviderOptions = {}) {

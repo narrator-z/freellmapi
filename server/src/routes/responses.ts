@@ -13,9 +13,11 @@ import type {
 // `freellmauto` alias keeps routing identically to `auto` (see isAutoModel).
 import { routeRequest, hasEnabledVisionModel, hasEnabledToolsModel, resolveStickyPreference, routingReserveTokens, resolveModelGroupCandidates, resolveRoutingChain, failureAttributionFor, normalizeAutoAlias, type RouteResult, type ResolvedChain, type ChainRow } from '../services/router.js';
 import { getDb } from '../db/index.js';
-import { resolveAuth, prependSystemPrompt } from '../lib/system-prompt.js';
+import { resolveAuth, prependSystemPrompt, invalidApiKeyMessage } from '../lib/system-prompt.js';
+import { maybeInjectSystemDate } from '../lib/system-date.js';
 import { isUnifyEnabled, getModelGroups, resolveRequestedIdForDispatch } from '../services/model-groups.js';
 import { contentToString, estimateInputTokens, messageHasImage } from '../lib/content.js';
+import { checkVisionCapacity } from '../lib/vision-gate.js';
 import { routeOutputBudget } from '../lib/output-cap.js';
 import { resolveTaskType } from '../lib/task-type.js';
 import { normalizeMessageImages } from '../lib/image-normalize.js';
@@ -696,9 +698,10 @@ export async function handleResponses(req: Request, res: Response): Promise<void
 
   // Same auth as the proxy (accepts Bearer or x-api-key): unified key, or a
   // client-profile key carrying a server-enforced system prompt (#411).
-  const auth = resolveAuth(extractApiToken(req));
+  const token = extractApiToken(req);
+  const auth = resolveAuth(token);
   if (!auth) {
-    res.status(401).json({ error: { message: 'Invalid API key', type: 'authentication_error' } });
+    res.status(401).json({ error: { message: invalidApiKeyMessage(token), type: 'authentication_error' } });
     return;
   }
 
@@ -786,6 +789,10 @@ export async function handleResponses(req: Request, res: Response): Promise<void
   messages = compressionResult.messages;
   res.setHeader('X-FreeLLM-Compress', formatCompressionHeader(compressionResult));
 
+  // Opt-in system date (#1931): injected after compression and behind any
+  // client-profile enforced prompt.
+  messages = maybeInjectSystemDate(messages, { tools });
+
   // Server-enforced system prompt (#411): after compression so it is never
   // compressed away, first in the list so the caller's own instructions
   // (`instructions` / system input items) follow it and cannot override it.
@@ -805,10 +812,11 @@ export async function handleResponses(req: Request, res: Response): Promise<void
   // a vision-capable peer (#118, #125). A rough per-image token cost keeps
   // budget routing from being skewed by content the text heuristic can't see.
   const hasImage = messageHasImage(messages);
-  if (hasImage && !hasEnabledVisionModel()) {
+  const noVisionMessage = hasImage ? checkVisionCapacity(messages, 'responses', requestGroupId) : null;
+  if (noVisionMessage) {
     res.status(422).json({
       error: {
-        message: 'This request includes an image, but no vision-capable model is enabled. Enable a vision model (e.g. Gemini 2.5 Flash, Llama 4 Scout) in the Fallback Chain.',
+        message: noVisionMessage,
         type: 'invalid_request_error',
         code: 'no_vision_model',
       },
@@ -1223,6 +1231,7 @@ export async function handleResponses(req: Request, res: Response): Promise<void
     maxRetries: MAX_RETRIES,
     state,
     attemptLog,
+    requireVision: hasImage,
     logIdentity: { surface: 'responses', requestId: requestGroupId, requestedModel: requestedModelLabel },
     // Diagnostic only: lets a chain-wide "rejected as invalid" point at the
     // tool schemas instead of the request body (see exhaustedRetryError).

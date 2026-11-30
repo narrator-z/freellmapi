@@ -59,7 +59,16 @@
     "emailChanged": "E-mail berhasil diubah.",
     "passwordReset": "Kata sandi telah direset. Silakan masuk.",
     "resetCodeDockerHint": "Menjalankan di Docker? Kode ada di log container: docker logs <container>.",
-    "desktopSessionFailed": "Dasbor tidak dapat masuk ke server lokal. Tutup FreeLLMAPI lalu buka lagi."
+    "desktopSessionFailed": "Dasbor tidak dapat masuk ke server lokal. Tutup FreeLLMAPI lalu buka lagi.",
+    "signInWithSso": "Masuk dengan {provider}",
+    "orContinueWithPassword": "atau lanjutkan dengan email",
+    "reverifyWithSso": "Verifikasi ulang dengan {provider}",
+    "oidcReauthHint": "Konfirmasi identitas Anda dengan {provider} untuk mengakses kunci teks biasa.",
+    "oidcReauthSuccess": "Identitas terverifikasi selama 5 menit ke depan.",
+    "oidcErrorNotAllowed": "Akun Anda tidak diizinkan masuk ke dasbor ini.",
+    "oidcErrorUnverifiedEmail": "Penyedia identitas Anda harus memverifikasi alamat email Anda sebelum masuk.",
+    "oidcErrorNoAccount": "Tidak ada akun yang cocok dan pembuatan akun otomatis dinonaktifkan.",
+    "oidcErrorFailed": "Login SSO gagal. Silakan coba lagi."
   },
   "common": {
     "save": "Simpan",
@@ -170,7 +179,12 @@
     "updateNow": "Perbarui sekarang",
     "updatingContainer": "Menarik image baru dan memulai ulang. Halaman ini dimuat ulang saat FreeLLMAPI kembali.",
     "updateNowFailed": "Pembaru tidak menerima permintaan. Pastikan kontainer watchtower berjalan.",
-    "updateNowTimeout": "FreeLLMAPI belum dimulai ulang setelah 5 menit. Periksa log kontainer watchtower."
+    "updateNowTimeout": "FreeLLMAPI belum dimulai ulang setelah 5 menit. Periksa log kontainer watchtower.",
+    "injectSystemDate": "System date in prompt",
+    "injectSystemDateHelp": "Prepend today’s UTC date (YYYY-MM-DD) to the system prompt so models query web search for current information. Skipped if the caller already includes a date. Off or Web search is recommended to preserve prompt caching.",
+    "injectSystemDateOff": "Off",
+    "injectSystemDateWebSearch": "Web search",
+    "injectSystemDateAlways": "Always"
   },
   "models": {
     "title": "Model",
@@ -300,7 +314,8 @@
     "keySelection": "Pemilihan kunci",
     "keySelectionAuto": "Otomatis",
     "keySelectionLeastRemaining": "Sisa paling sedikit",
-    "keySelectionHint": "Cara memilih di antara beberapa kunci pada penyedia yang sama. Otomatis mempertahankan rotasi saat ini; Sisa paling sedikit mengurutkan kunci berdasarkan kuota yang teramati dan mencoba yang sisanya paling banyak lebih dulu.",
+    "keySelectionRoundRobin": "Bergiliran",
+    "keySelectionHint": "Cara memilih di antara beberapa kunci pada penyedia yang sama. Otomatis mempertahankan rotasi saat ini; Sisa paling sedikit mengurutkan kunci berdasarkan kuota yang teramati dan mencoba yang sisanya paling banyak lebih dulu. Bergiliran memakai kunci secara bergantian, satu permintaan per kunci.",
     "cooldownCeiling": "Cooldown otomatis terlama",
     "cooldownCeilingHint": "Membatasi berapa lama tebakan router sendiri boleh menyingkirkan pasangan kunci dan model yang gagal. Tangganya biasanya naik 2 mnt, 10 mnt, 1 jam, 24 jam, dan kesalahan kredit atau tingkat menyingkirkan selama sehari. Waktu coba ulang yang disebutkan penyedia tidak pernah dipersingkat.",
     "cooldownCeilingDefault": "Bawaan (hingga 24 jam)",
@@ -488,6 +503,9 @@
     "customDisplayNameOptional": "opsional",
     "customFamily": "Keluarga",
     "customFamilyPlaceholder": "default untuk id model",
+    "customEmbeddingInputType": "Input type",
+    "customEmbeddingInputTypeUnset": "Not specified",
+    "customEmbeddingInputTypeNone": "None (symmetric)",
     "customApiKey": "Kunci API",
     "customCapabilities": "Kemampuan",
     "addModel": "Tambahkan model",
@@ -560,6 +578,7 @@
     "lastWorkedHint": "Terakhir berfungsi: {when}",
     "lastWorkedNever": "Belum pernah melayani permintaan atau lolos pemeriksaan",
     "noAutoCheckHint": "Penyedia ini tidak mengizinkan pemeriksaan kunci otomatis. Kunci menjadi sehat setelah melayani permintaan pertamanya.",
+    "noAutoCheckQuotaHint": "Penyedia ini tidak dapat memeriksa kunci tanpa memakai kuota, jadi kunci tetap belum diperiksa sampai melayani permintaan pertamanya. Tidak ada masalah dengan kunci ini.",
     "noModelsYetHint": "Katalog Anda belum memiliki model dari penyedia ini, jadi belum ada yang bisa dilayani.",
     "proxyEnvHintBefore": "Juga dapat dikonfigurasi melalui",
     "proxyEnvHintAfter": "variabel lingkungan (diutamakan). Biarkan kosong untuk menonaktifkan. Contoh:",
@@ -998,7 +1017,8 @@
     "tokMax": "{tokens} hingga maks",
     "emptyTitle": "Belum ada model penyematan",
     "emptyDesc": "Keluarga penyematan muncul di sini setelah Anda menambahkan kunci penyedia yang mendukung penyematan.",
-    "dragToReorder": "Tarik untuk menyusun ulang penyedia"
+    "dragToReorder": "Tarik untuk menyusun ulang penyedia",
+    "inputTypeTitle": "Asymmetric embedding model: this side of the vector space is sent as input_type."
   },
   "fusion": {
     "title": "Fusi",

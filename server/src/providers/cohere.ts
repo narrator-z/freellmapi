@@ -14,6 +14,7 @@ const API_BASE = 'https://api.cohere.ai/compatibility/v1';
 export class CohereProvider extends BaseProvider {
   readonly platform = 'cohere' as const;
   readonly name = 'Cohere';
+  override get apiBaseUrl(): string { return API_BASE; }
 
   // Cohere's compat-endpoint tool-schema validator rejects JSON-Schema keywords
   // that strict clients (opencode, continue.dev) send by default, 400-ing the
