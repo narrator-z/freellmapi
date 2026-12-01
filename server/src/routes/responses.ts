@@ -11,7 +11,7 @@ import type {
 } from '@freellmapi/shared/types.js';
 // #fork: normalizeAutoAlias kept alongside the upstream import so the
 // `freellmauto` alias keeps routing identically to `auto` (see isAutoModel).
-import { routeRequest, hasEnabledVisionModel, hasEnabledToolsModel, resolveStickyPreference, routingReserveTokens, resolveModelGroupCandidates, resolveRoutingChain, failureAttributionFor, normalizeAutoAlias, type RouteResult, type ResolvedChain, type ChainRow } from '../services/router.js';
+import { routeRequest, hasEnabledToolsModel, resolveStickyPreference, routingReserveTokens, resolveModelGroupCandidates, resolveRoutingChain, failureAttributionFor, normalizeAutoAlias, type RouteResult, type ResolvedChain, type ChainRow } from '../services/router.js';
 import { getDb } from '../db/index.js';
 import { resolveAuth, prependSystemPrompt, invalidApiKeyMessage } from '../lib/system-prompt.js';
 import { maybeInjectSystemDate } from '../lib/system-date.js';
