@@ -1,11 +1,11 @@
 name: Docker
 
 on:
+  # push main 与 PR 由 ci.yml 的 docker job (needs: test) 通过 workflow_call 调用，
+  # 保证测试通过后才构建/推送镜像；tag push 直接触发（tag 基于已验证的 commit）。
+  workflow_call:
   push:
-    branches: [main]
     tags: ['v*.*.*']
-  pull_request:
-    branches: [main]
 
 permissions:
   contents: read

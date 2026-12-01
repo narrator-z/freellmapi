@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   test:
     name: Test & build (Node ${{ matrix.node-version }})
@@ -48,3 +52,10 @@ jobs:
 
       - name: Build workspaces
         run: npm run build
+
+  # 镜像构建必须等全部测试矩阵通过；调用 docker.yml 的 reusable workflow。
+  docker:
+    name: Build and push image
+    needs: test
+    uses: ./.github/workflows/docker.yml
+    secrets: inherit
