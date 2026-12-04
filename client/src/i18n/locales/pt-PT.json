@@ -184,7 +184,9 @@
     "injectSystemDateHelp": "Adiciona a data UTC atual (YYYY-MM-DD) ao início do prompt do sistema para ajudar os modelos na pesquisa web. Ignorado se o cliente já incluir uma data.",
     "injectSystemDateOff": "Desativado",
     "injectSystemDateWebSearch": "Pesquisa web",
-    "injectSystemDateAlways": "Sempre"
+    "injectSystemDateAlways": "Sempre",
+    "readyOnlyModels": "Listar só modelos que podem funcionar agora",
+    "readyOnlyModelsHelp": "As aplicações que carregam a lista de modelos, como o Open WebUI, veem apenas os modelos que podem aceitar um pedido agora. Um modelo volta a aparecer assim que puder. Uma aplicação pode continuar a pedir a lista completa."
   },
   "models": {
     "title": "Modelos",
@@ -207,7 +209,7 @@
     "monthlyTokenBudget": "Orçamento mensal de tokens",
     "remaining": "remanescente",
     "used": "Usado",
-    "usedScopeHint": "Apenas pedidos de chat, desde o início deste mês civil, somados em todos os modelos da cadeia ativa, incluindo endpoints personalizados. O tráfego enviado a um fornecedor fora do FreeLLMAPI não é contado.",
+    "usedScopeHint": "Pedidos de chat desde o início deste mês civil, apenas em modelos com quota mensal publicada. Todos os modelos juntos usaram {total}. O tráfego que envia para um fornecedor fora do FreeLLMAPI não é contabilizado.",
     "legendRemainingTitle": "Restante / orçamento mensal de {name} ({platform})",
     "noPublishedQuota": "+{count} sem quota publicada",
     "noPublishedQuotaTitle": "Estes modelos não têm orçamento mensal de tokens documentado, pelo que não há restante para mostrar.",
@@ -519,6 +521,8 @@
     "addDecisionModel": "Add decision model",
     "customSearchHint": "Search endpoints must accept POST <base URL>/search in Tavily's request format and return a results list.",
     "customDecisionHint": "Decision endpoints must accept POST <base URL>/decide and answer with one of the question's choices.",
+    "customDecisionHintSystemOne": "Os endpoints System One têm de aceitar POST <base URL>/systemone, como o llama.cpp, o Ollama e o LM Studio.",
+    "customDecisionFormat": "Formato",
     "addingCustom": "Acrescentando...",
     "discoverModels": "Obter modelos",
     "probeNow": "Testar o endpoint",
@@ -953,11 +957,21 @@
     "temperature": "Temperatura",
     "topP": "Top P",
     "maxTokens": "Máximo de tokens",
+    "reasoningHeading": "Raciocínio",
+    "reasoningHelp": "Quanto o modelo pensa antes de responder. Guardado por modelo.",
+    "reasoningUnsupported": "Só para modelos compatíveis. Aplica-se a predefinição do fornecedor.",
+    "reasoningEffort": "Esforço",
+    "reasoningOff": "Desativado",
+    "reasoningLow": "Baixo",
+    "reasoningMedium": "Médio",
+    "reasoningHigh": "Alto",
+    "thinkingBudget": "Orçamento de raciocínio",
     "errorTitle": "Pedido falhado",
     "attach": "Anexar ficheiros",
     "addMenu": "Add files and tools",
     "attachTooMany": "Pode anexar até {count} ficheiros por mensagem.",
     "attachTooLarge": "{name} é demasiado grande. O limite é {max}.",
+    "attachTextTooLarge": "{name} tem {size}. Os ficheiros de texto vão para o prompt, por isso uma mensagem aceita até {max} de texto.",
     "attachUnsupported": "{name} não é suportado. Anexe imagens (PNG, JPEG, WebP, GIF) ou ficheiros de texto (TXT, MD, CSV, JSON, LOG).",
     "attachFailed": "Não foi possível ler {name}.",
     "noVisionBadge": "Sem imagens",
@@ -1217,7 +1231,8 @@
       "pi": "Um agente de terminal minimalista que molda com as suas próprias extensões, competências e modelos de prompt.",
       "reasonix": "Um agente de programação para o terminal nativo do DeepSeek, construído em torno da cache de prefixos para que as sessões longas continuem baratas.",
       "zcode": "O agente de código da Z.ai para os seus modelos GLM, que fala com qualquer endpoint compatível com OpenAI através de um registo de fornecedores.",
-      "zero": "Um agente de programação local para terminal com sessões duráveis, permissões e qualquer fornecedor compatível com OpenAI."
+      "zero": "Um agente de programação local para terminal com sessões duráveis, permissões e qualquer fornecedor compatível com OpenAI.",
+      "dyad": "Um criador de aplicações para computador de código aberto; adicione este gateway como fornecedor personalizado com o URL /v1."
     }
   },
   "update": {
@@ -1291,7 +1306,10 @@
     "versionReady": "A versão {version} está pronta a instalar",
     "releaseNotes": "Notas da versão",
     "tryAgain": "Tentar novamente",
-    "offline": "Verifique a sua ligação à internet e tente novamente."
+    "offline": "Verifique a sua ligação à internet e tente novamente.",
+    "storeTitle": "As atualizações chegam pela Microsoft Store",
+    "storeDetail": "Não utilize o instalador .exe. Instala uma segunda app com dados separados.",
+    "openStore": "Abrir Store"
   },
   "catalog": {
     "title": "Catalog Sync",
@@ -1372,5 +1390,20 @@
     "tryConfidence": "{value}% de confiança",
     "tryServedBy": "{model} · {latency} ms",
     "exampleTitle": "Exemplo de pedido"
+  },
+  "pausedKeys": {
+    "oneWithTime": "1 chave está em pausa devido aos limites gratuitos. Volta às {time}.",
+    "manyWithTime": "{count} chaves estão em pausa devido aos limites gratuitos. Voltam às {time}.",
+    "manyFirstWithTime": "{count} chaves estão em pausa devido aos limites gratuitos. A primeira volta às {time}.",
+    "oneNoTime": "1 chave está em pausa devido aos limites gratuitos. Voltará automaticamente.",
+    "manyNoTime": "{count} chaves estão em pausa devido aos limites gratuitos. Voltarão automaticamente.",
+    "allNoCountWithTime": "As suas chaves estão em pausa devido aos limites gratuitos. A primeira volta às {time}.",
+    "allNoCount": "As suas chaves estão em pausa devido aos limites gratuitos. Voltarão automaticamente.",
+    "addMoreProviders": "Adicionar mais fornecedores",
+    "moreProvidersHint": "Mais fornecedores significam menos pausas.",
+    "tryAdding": "Boas opções gratuitas:",
+    "keyPausedUntil": "Em pausa até às {time}",
+    "keyPaused": "Em pausa por limites gratuitos",
+    "groupPaused": "{count} em pausa"
   }
 }

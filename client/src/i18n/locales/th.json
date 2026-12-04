@@ -184,7 +184,9 @@
     "injectSystemDateHelp": "Prepend today’s UTC date (YYYY-MM-DD) to the system prompt so models query web search for current information. Skipped if the caller already includes a date. Off or Web search is recommended to preserve prompt caching.",
     "injectSystemDateOff": "Off",
     "injectSystemDateWebSearch": "Web search",
-    "injectSystemDateAlways": "Always"
+    "injectSystemDateAlways": "Always",
+    "readyOnlyModels": "แสดงเฉพาะโมเดลที่ใช้งานได้ตอนนี้",
+    "readyOnlyModelsHelp": "แอปที่โหลดรายการโมเดล เช่น Open WebUI จะเห็นเฉพาะโมเดลที่รับคำขอได้ในตอนนี้ โมเดลจะกลับมาแสดงทันทีที่พร้อม แอปยังขอรายการทั้งหมดได้เหมือนเดิม"
   },
   "models": {
     "title": "โมเดล",
@@ -207,7 +209,7 @@
     "monthlyTokenBudget": "งบประมาณโทเค็นรายเดือน",
     "remaining": "ที่เหลืออยู่",
     "used": "ใช้แล้ว",
-    "usedScopeHint": "Chat requests only, since the start of this calendar month, summed over every model in the active chain — custom endpoints included. Traffic you send to a provider outside FreeLLMAPI is not counted.",
+    "usedScopeHint": "คำขอแชตตั้งแต่ต้นเดือนปฏิทินนี้ เฉพาะโมเดลที่มีโควตารายเดือนที่เผยแพร่ ทุกโมเดลรวมกันใช้ไป {total} ทราฟฟิกที่คุณส่งไปยังผู้ให้บริการนอก FreeLLMAPI จะไม่ถูกนับ",
     "legendRemainingTitle": "Remaining / monthly budget for {name} ({platform})",
     "noPublishedQuota": "+{count} with no published quota",
     "noPublishedQuotaTitle": "These models have no documented monthly token budget, so there is no remaining figure to show.",
@@ -519,6 +521,8 @@
     "addDecisionModel": "Add decision model",
     "customSearchHint": "Search endpoints must accept POST <base URL>/search in Tavily's request format and return a results list.",
     "customDecisionHint": "Decision endpoints must accept POST <base URL>/decide and answer with one of the question's choices.",
+    "customDecisionHintSystemOne": "ปลายทาง System One ต้องรับ POST <base URL>/systemone เหมือนที่ llama.cpp, Ollama และ LM Studio ทำ",
+    "customDecisionFormat": "รูปแบบ",
     "addingCustom": "กำลังเพิ่ม...",
     "discoverModels": "ดึงรายการโมเดล",
     "probeNow": "ทดสอบเอนด์พอยต์",
@@ -953,11 +957,21 @@
     "temperature": "อุณหภูมิ",
     "topP": "Top P",
     "maxTokens": "โทเค็นสูงสุด",
+    "reasoningHeading": "การให้เหตุผล",
+    "reasoningHelp": "ระดับที่โมเดลคิดก่อนตอบ บันทึกแยกตามโมเดล",
+    "reasoningUnsupported": "ใช้ได้กับโมเดลที่รองรับเท่านั้น ใช้ค่าเริ่มต้นของผู้ให้บริการ",
+    "reasoningEffort": "ระดับความพยายาม",
+    "reasoningOff": "ปิด",
+    "reasoningLow": "ต่ำ",
+    "reasoningMedium": "กลาง",
+    "reasoningHigh": "สูง",
+    "thinkingBudget": "งบการคิด",
     "errorTitle": "คำขอล้มเหลว",
     "attach": "แนบไฟล์",
     "addMenu": "Add files and tools",
     "attachTooMany": "คุณแนบไฟล์ได้สูงสุด {count} ไฟล์ต่อหนึ่งข้อความ",
     "attachTooLarge": "{name} มีขนาดใหญ่เกินไป ขีดจำกัดคือ {max}",
+    "attachTextTooLarge": "{name} มีขนาด {size} ไฟล์ข้อความจะถูกใส่ลงในพรอมต์ ดังนั้นข้อความหนึ่งรายการมีข้อความได้สูงสุด {max}",
     "attachUnsupported": "{name} ไม่รองรับ กรุณาแนบรูปภาพ (PNG, JPEG, WebP, GIF) หรือไฟล์ข้อความ (TXT, MD, CSV, JSON, LOG)",
     "attachFailed": "ไม่สามารถอ่าน {name} ได้",
     "noVisionBadge": "ไม่รับรูปภาพ",
@@ -1217,7 +1231,8 @@
       "pi": "เอเจนต์เทอร์มินัลแบบมินิมอลที่คุณปรับแต่งได้ด้วยส่วนขยาย ทักษะ และเทมเพลตพรอมต์ของคุณเอง",
       "reasonix": "เอเจนต์เขียนโค้ดบนเทอร์มินัลที่สร้างมาเพื่อ DeepSeek โดยออกแบบรอบ prefix caching ให้เซสชันยาว ๆ ยังคงประหยัด",
       "zcode": "เอเจนต์เขียนโค้ดของ Z.ai สำหรับโมเดล GLM เชื่อมต่อกับ endpoint ที่เข้ากันได้กับ OpenAI ผ่านทะเบียนผู้ให้บริการ",
-      "zero": "เอเจนต์เขียนโค้ดบนเทอร์มินัลในเครื่องที่มีเซสชันถาวร การจัดการสิทธิ์ และรองรับผู้ให้บริการที่เข้ากันได้กับ OpenAI ทุกราย"
+      "zero": "เอเจนต์เขียนโค้ดบนเทอร์มินัลในเครื่องที่มีเซสชันถาวร การจัดการสิทธิ์ และรองรับผู้ให้บริการที่เข้ากันได้กับ OpenAI ทุกราย",
+      "dyad": "เครื่องมือสร้างแอปบนเดสก์ท็อปแบบโอเพนซอร์ส เพิ่มเกตเวย์นี้เป็นผู้ให้บริการแบบกำหนดเองด้วย URL /v1"
     }
   },
   "update": {
@@ -1291,7 +1306,10 @@
     "versionReady": "เวอร์ชัน {version} พร้อมติดตั้งแล้ว",
     "releaseNotes": "บันทึกประจำรุ่น",
     "tryAgain": "ลองอีกครั้ง",
-    "offline": "ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง"
+    "offline": "ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง",
+    "storeTitle": "อัปเดตมาจาก Microsoft Store",
+    "storeDetail": "อย่าใช้ไฟล์ติดตั้ง .exe เพราะจะติดตั้งแอปตัวที่สองที่มีข้อมูลแยกกัน",
+    "openStore": "เปิด Store"
   },
   "catalog": {
     "title": "Catalog Sync",
@@ -1372,5 +1390,20 @@
     "tryConfidence": "มั่นใจ {value}%",
     "tryServedBy": "{model} · {latency} ms",
     "exampleTitle": "ตัวอย่างคำขอ"
+  },
+  "pausedKeys": {
+    "oneWithTime": "คีย์ 1 รายการหยุดชั่วคราวตามขีดจำกัดฟรี จะกลับมาใช้งานได้เวลา {time}",
+    "manyWithTime": "คีย์ {count} รายการหยุดชั่วคราวตามขีดจำกัดฟรี จะกลับมาใช้งานได้เวลา {time}",
+    "manyFirstWithTime": "คีย์ {count} รายการหยุดชั่วคราวตามขีดจำกัดฟรี คีย์แรกจะกลับมาใช้งานได้เวลา {time}",
+    "oneNoTime": "คีย์ 1 รายการหยุดชั่วคราวตามขีดจำกัดฟรี จะกลับมาใช้งานได้เอง",
+    "manyNoTime": "คีย์ {count} รายการหยุดชั่วคราวตามขีดจำกัดฟรี จะกลับมาใช้งานได้เอง",
+    "allNoCountWithTime": "คีย์ของคุณหยุดชั่วคราวตามขีดจำกัดฟรี คีย์แรกจะกลับมาใช้งานได้เวลา {time}",
+    "allNoCount": "คีย์ของคุณหยุดชั่วคราวตามขีดจำกัดฟรี จะกลับมาใช้งานได้เอง",
+    "addMoreProviders": "เพิ่มผู้ให้บริการ",
+    "moreProvidersHint": "มีผู้ให้บริการมากขึ้นจะหยุดชั่วคราวน้อยลง",
+    "tryAdding": "ตัวเลือกฟรีที่น่าใช้:",
+    "keyPausedUntil": "หยุดชั่วคราวถึง {time}",
+    "keyPaused": "หยุดชั่วคราวตามขีดจำกัดฟรี",
+    "groupPaused": "หยุดชั่วคราว {count}"
   }
 }

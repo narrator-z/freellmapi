@@ -184,7 +184,9 @@
     "injectSystemDateHelp": "Adiciona a data UTC atual (YYYY-MM-DD) ao início do prompt do sistema para ajudar modelos na busca na web. Ignorado se o cliente já incluir uma data.",
     "injectSystemDateOff": "Desativado",
     "injectSystemDateWebSearch": "Busca web",
-    "injectSystemDateAlways": "Sempre"
+    "injectSystemDateAlways": "Sempre",
+    "readyOnlyModels": "Listar só modelos que podem rodar agora",
+    "readyOnlyModelsHelp": "Apps que carregam a lista de modelos, como o Open WebUI, veem apenas os modelos que podem aceitar uma solicitação agora. Um modelo volta a aparecer assim que puder. Um app ainda pode pedir a lista completa."
   },
   "models": {
     "title": "Modelos",
@@ -207,7 +209,7 @@
     "monthlyTokenBudget": "Orçamento mensal de tokens",
     "remaining": "restante",
     "used": "usados",
-    "usedScopeHint": "Somente requisições de chat, desde o início deste mês civil, somadas em todos os modelos da cadeia ativa, incluindo endpoints personalizados. O tráfego enviado a um provedor fora do FreeLLMAPI não é contado.",
+    "usedScopeHint": "Solicitações de chat desde o início deste mês do calendário, apenas em modelos com cota mensal publicada. Todos os modelos juntos usaram {total}. O tráfego que você envia a um provedor fora do FreeLLMAPI não é contado.",
     "legendRemainingTitle": "Restante / orçamento mensal de {name} ({platform})",
     "noPublishedQuota": "+{count} sem cota publicada",
     "noPublishedQuotaTitle": "Esses modelos não têm orçamento mensal de tokens documentado, então não há restante a exibir.",
@@ -519,6 +521,8 @@
     "addDecisionModel": "Add decision model",
     "customSearchHint": "Search endpoints must accept POST <base URL>/search in Tavily's request format and return a results list.",
     "customDecisionHint": "Decision endpoints must accept POST <base URL>/decide and answer with one of the question's choices.",
+    "customDecisionHintSystemOne": "Endpoints System One precisam aceitar POST <base URL>/systemone, como llama.cpp, Ollama e LM Studio fazem.",
+    "customDecisionFormat": "Formato",
     "addingCustom": "Adicionando…",
     "discoverModels": "Buscar modelos",
     "probeNow": "Testar o endpoint",
@@ -953,11 +957,21 @@
     "temperature": "Temperatura",
     "topP": "Top P",
     "maxTokens": "Máximo de tokens",
+    "reasoningHeading": "Raciocínio",
+    "reasoningHelp": "Quanto o modelo pensa antes de responder. Salvo por modelo.",
+    "reasoningUnsupported": "Só para modelos compatíveis. Vale o padrão do provedor.",
+    "reasoningEffort": "Esforço",
+    "reasoningOff": "Desativado",
+    "reasoningLow": "Baixo",
+    "reasoningMedium": "Médio",
+    "reasoningHigh": "Alto",
+    "thinkingBudget": "Orçamento de raciocínio",
     "errorTitle": "A solicitação falhou",
     "attach": "Anexar arquivos",
     "addMenu": "Add files and tools",
     "attachTooMany": "Você pode anexar até {count} arquivos por mensagem.",
     "attachTooLarge": "{name} é muito grande. O limite é {max}.",
+    "attachTextTooLarge": "{name} tem {size}. Arquivos de texto vão para o prompt, então uma mensagem aceita até {max} de texto.",
     "attachUnsupported": "{name} não é compatível. Anexe imagens (PNG, JPEG, WebP, GIF) ou arquivos de texto (TXT, MD, CSV, JSON, LOG).",
     "attachFailed": "Não foi possível ler {name}.",
     "noVisionBadge": "Sem imagens",
@@ -1217,7 +1231,8 @@
       "pi": "Um agente de terminal minimalista que você molda com suas próprias extensões, habilidades e modelos de prompt.",
       "reasonix": "Um agente de programação para o terminal nativo do DeepSeek, construído em torno do cache de prefixo para que sessões longas continuem baratas.",
       "zcode": "O agente de código da Z.ai para seus modelos GLM, que fala com qualquer endpoint compatível com OpenAI por meio de um registro de provedores.",
-      "zero": "Um agente de programação local para terminal com sessões duráveis, permissões e qualquer provedor compatível com OpenAI."
+      "zero": "Um agente de programação local para terminal com sessões duráveis, permissões e qualquer provedor compatível com OpenAI.",
+      "dyad": "Um criador de apps para desktop de código aberto; adicione este gateway como provedor personalizado com a URL /v1."
     }
   },
   "update": {
@@ -1291,7 +1306,10 @@
     "versionReady": "A versão {version} está pronta para instalar",
     "releaseNotes": "Notas da versão",
     "tryAgain": "Tentar novamente",
-    "offline": "Verifique sua conexão com a internet e tente novamente."
+    "offline": "Verifique sua conexão com a internet e tente novamente.",
+    "storeTitle": "As atualizações vêm da Microsoft Store",
+    "storeDetail": "Não use o instalador .exe. Ele instala um segundo app com dados separados.",
+    "openStore": "Abrir Store"
   },
   "catalog": {
     "title": "Catalog Sync",
@@ -1372,5 +1390,20 @@
     "tryConfidence": "{value}% de confiança",
     "tryServedBy": "{model} · {latency} ms",
     "exampleTitle": "Exemplo de requisição"
+  },
+  "pausedKeys": {
+    "oneWithTime": "1 chave está pausada pelos limites gratuitos. Ela volta às {time}.",
+    "manyWithTime": "{count} chaves estão pausadas pelos limites gratuitos. Elas voltam às {time}.",
+    "manyFirstWithTime": "{count} chaves estão pausadas pelos limites gratuitos. A primeira volta às {time}.",
+    "oneNoTime": "1 chave está pausada pelos limites gratuitos. Ela volta sozinha.",
+    "manyNoTime": "{count} chaves estão pausadas pelos limites gratuitos. Elas voltam sozinhas.",
+    "allNoCountWithTime": "Suas chaves estão pausadas pelos limites gratuitos. A primeira volta às {time}.",
+    "allNoCount": "Suas chaves estão pausadas pelos limites gratuitos. Elas voltam sozinhas.",
+    "addMoreProviders": "Adicionar mais provedores",
+    "moreProvidersHint": "Mais provedores significam menos pausas.",
+    "tryAdding": "Boas opções gratuitas:",
+    "keyPausedUntil": "Pausada até {time}",
+    "keyPaused": "Pausada por limites gratuitos",
+    "groupPaused": "{count} pausadas"
   }
 }

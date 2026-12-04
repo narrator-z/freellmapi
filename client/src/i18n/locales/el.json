@@ -184,7 +184,9 @@
     "injectSystemDateHelp": "Prepend today’s UTC date (YYYY-MM-DD) to the system prompt so models query web search for current information. Skipped if the caller already includes a date. Off or Web search is recommended to preserve prompt caching.",
     "injectSystemDateOff": "Off",
     "injectSystemDateWebSearch": "Web search",
-    "injectSystemDateAlways": "Always"
+    "injectSystemDateAlways": "Always",
+    "readyOnlyModels": "Εμφάνιση μόνο μοντέλων που μπορούν να λειτουργήσουν τώρα",
+    "readyOnlyModelsHelp": "Οι εφαρμογές που φορτώνουν τη λίστα μοντέλων, όπως το Open WebUI, βλέπουν μόνο μοντέλα που μπορούν να δεχτούν αίτημα αυτή τη στιγμή. Ένα μοντέλο εμφανίζεται ξανά μόλις μπορεί. Μια εφαρμογή μπορεί ακόμη να ζητήσει την πλήρη λίστα."
   },
   "models": {
     "title": "Μοντέλα",
@@ -207,7 +209,7 @@
     "monthlyTokenBudget": "Μηνιαίος προϋπολογισμός token",
     "remaining": "υπόλοιπο",
     "used": "μεταχειρισμένο",
-    "usedScopeHint": "Chat requests only, since the start of this calendar month, summed over every model in the active chain — custom endpoints included. Traffic you send to a provider outside FreeLLMAPI is not counted.",
+    "usedScopeHint": "Αιτήματα συνομιλίας από την αρχή αυτού του ημερολογιακού μήνα, μόνο σε μοντέλα με δημοσιευμένο μηνιαίο όριο. Όλα τα μοντέλα μαζί χρησιμοποίησαν {total}. Η κίνηση που στέλνετε σε πάροχο εκτός FreeLLMAPI δεν μετράται.",
     "legendRemainingTitle": "Remaining / monthly budget for {name} ({platform})",
     "noPublishedQuota": "+{count} with no published quota",
     "noPublishedQuotaTitle": "These models have no documented monthly token budget, so there is no remaining figure to show.",
@@ -519,6 +521,8 @@
     "addDecisionModel": "Add decision model",
     "customSearchHint": "Search endpoints must accept POST <base URL>/search in Tavily's request format and return a results list.",
     "customDecisionHint": "Decision endpoints must accept POST <base URL>/decide and answer with one of the question's choices.",
+    "customDecisionHintSystemOne": "Τα endpoints System One πρέπει να δέχονται POST <base URL>/systemone, όπως τα llama.cpp, Ollama και LM Studio.",
+    "customDecisionFormat": "Μορφή",
     "addingCustom": "Προσθέτοντας...",
     "discoverModels": "Λήψη μοντέλων",
     "probeNow": "Δοκιμή του endpoint",
@@ -953,11 +957,21 @@
     "temperature": "Θερμοκρασία",
     "topP": "Top P",
     "maxTokens": "Μέγιστα διακριτικά",
+    "reasoningHeading": "Συλλογισμός",
+    "reasoningHelp": "Πόσο σκέφτεται το μοντέλο πριν απαντήσει. Αποθηκεύεται ανά μοντέλο.",
+    "reasoningUnsupported": "Μόνο για υποστηριζόμενα μοντέλα. Ισχύει η προεπιλογή του παρόχου.",
+    "reasoningEffort": "Προσπάθεια",
+    "reasoningOff": "Ανενεργό",
+    "reasoningLow": "Χαμηλή",
+    "reasoningMedium": "Μεσαία",
+    "reasoningHigh": "Υψηλή",
+    "thinkingBudget": "Προϋπολογισμός σκέψης",
     "errorTitle": "Το αίτημα απέτυχε",
     "attach": "Επισύναψη αρχείων",
     "addMenu": "Add files and tools",
     "attachTooMany": "Μπορείτε να επισυνάψετε έως {count} αρχεία ανά μήνυμα.",
     "attachTooLarge": "Το {name} είναι πολύ μεγάλο. Το όριο είναι {max}.",
+    "attachTextTooLarge": "Το {name} έχει μέγεθος {size}. Τα αρχεία κειμένου μπαίνουν στο prompt, οπότε ένα μήνυμα χωράει έως {max} κειμένου.",
     "attachUnsupported": "Το {name} δεν υποστηρίζεται. Επισυνάψτε εικόνες (PNG, JPEG, WebP, GIF) ή αρχεία κειμένου (TXT, MD, CSV, JSON, LOG).",
     "attachFailed": "Δεν ήταν δυνατή η ανάγνωση του {name}.",
     "noVisionBadge": "Χωρίς εικόνες",
@@ -1217,7 +1231,8 @@
       "pi": "Ένας μινιμαλιστικός πράκτορας τερματικού που διαμορφώνετε με δικές σας επεκτάσεις, δεξιότητες και πρότυπα προτροπών.",
       "reasonix": "Πράκτορας προγραμματισμού για το τερματικό, φτιαγμένος για το DeepSeek γύρω από την προσωρινή αποθήκευση προθεμάτων, ώστε οι μεγάλες συνεδρίες να μένουν φθηνές.",
       "zcode": "Z.ai's coding agent for its GLM models, speaking any OpenAI-compatible endpoint through a provider registry.",
-      "zero": "Ένας τοπικός πράκτορας προγραμματισμού τερματικού με μόνιμες συνεδρίες, δικαιώματα και κάθε πάροχο συμβατό με OpenAI."
+      "zero": "Ένας τοπικός πράκτορας προγραμματισμού τερματικού με μόνιμες συνεδρίες, δικαιώματα και κάθε πάροχο συμβατό με OpenAI.",
+      "dyad": "Εφαρμογή ανοιχτού κώδικα για τη δημιουργία εφαρμογών στην επιφάνεια εργασίας· προσθέστε αυτή την πύλη ως προσαρμοσμένο πάροχο με τη διεύθυνση /v1."
     }
   },
   "update": {
@@ -1291,7 +1306,10 @@
     "versionReady": "Η έκδοση {version} είναι έτοιμη για εγκατάσταση",
     "releaseNotes": "Σημειώσεις έκδοσης",
     "tryAgain": "Δοκιμάστε ξανά",
-    "offline": "Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά."
+    "offline": "Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά.",
+    "storeTitle": "Οι ενημερώσεις έρχονται από το Microsoft Store",
+    "storeDetail": "Μη χρησιμοποιείτε το πρόγραμμα εγκατάστασης .exe. Εγκαθιστά δεύτερη εφαρμογή με ξεχωριστά δεδομένα.",
+    "openStore": "Άνοιγμα Store"
   },
   "catalog": {
     "title": "Catalog Sync",
@@ -1372,5 +1390,20 @@
     "tryConfidence": "Βεβαιότητα {value}%",
     "tryServedBy": "{model} · {latency} ms",
     "exampleTitle": "Παράδειγμα αιτήματος"
+  },
+  "pausedKeys": {
+    "oneWithTime": "1 κλειδί είναι σε παύση λόγω δωρεάν ορίων. Επιστρέφει στις {time}.",
+    "manyWithTime": "{count} κλειδιά είναι σε παύση λόγω δωρεάν ορίων. Επιστρέφουν στις {time}.",
+    "manyFirstWithTime": "{count} κλειδιά είναι σε παύση λόγω δωρεάν ορίων. Το πρώτο επιστρέφει στις {time}.",
+    "oneNoTime": "1 κλειδί είναι σε παύση λόγω δωρεάν ορίων. Θα επιστρέψει αυτόματα.",
+    "manyNoTime": "{count} κλειδιά είναι σε παύση λόγω δωρεάν ορίων. Θα επιστρέψουν αυτόματα.",
+    "allNoCountWithTime": "Τα κλειδιά σας είναι σε παύση λόγω δωρεάν ορίων. Το πρώτο επιστρέφει στις {time}.",
+    "allNoCount": "Τα κλειδιά σας είναι σε παύση λόγω δωρεάν ορίων. Θα επιστρέψουν αυτόματα.",
+    "addMoreProviders": "Προσθήκη περισσότερων παρόχων",
+    "moreProvidersHint": "Περισσότεροι πάροχοι σημαίνουν λιγότερες παύσεις.",
+    "tryAdding": "Καλές δωρεάν επιλογές:",
+    "keyPausedUntil": "Σε παύση έως {time}",
+    "keyPaused": "Σε παύση (δωρεάν όρια)",
+    "groupPaused": "{count} σε παύση"
   }
 }

@@ -111,6 +111,18 @@ curl "http://localhost:3001/v1/models?execution_status=ready" \
   -H "Authorization: Bearer freellmapi-your-unified-key"
 ```
 
+### Listing only ready models by default
+
+Some clients, such as Open WebUI, fetch `/v1/models` with no query parameters, so they cannot ask for `ready` themselves. Turn on **Settings > General > Only list models that can run now** to make that the default for every listing request that names no filter (`execution_status`, `available`, `connected` or `ready`). It is off on new installations. With it on:
+
+- Catalog rows are the `ready` ones, minus any model retired upstream whose switch is still off. A model comes back on the next refresh after its cooldown ends; there is no cache.
+- `auto` and `fusion` are listed only while the active chain has a ready model, and each `auto:<profile>` only while that chain has one.
+- The Claude-family aliases (`claude-sonnet-4-5`, `claude-haiku-4-5`, ...) keep their usual rule and stay listed while any model has a key, because Claude Desktop and Claude Code discover the gateway through them. They route like `auto`.
+- When no model has a key at all, the list is empty.
+- The Anthropic-shaped list (requests with an `anthropic-version` header) follows the same rules. `GET /v1/models/{id}`, `/v1/codex/models`, the Ollama and Gemini lists and the dashboard are not affected.
+
+A request can still choose its own filter. `?execution_status=all` (or any value that is not a status) returns the full catalog with the setting on.
+
 ## Streaming
 
 ```python
@@ -120,8 +132,12 @@ stream = client.chat.completions.create(
     stream=True,
 )
 for chunk in stream:
+    if not chunk.choices:  # the last chunk carries only `usage`
+        continue
     print(chunk.choices[0].delta.content or "", end="", flush=True)
 ```
+
+Every stream ends with one usage chunk that has `choices: []`, also when the request does not set `stream_options.include_usage`. Skip chunks with an empty `choices` list, as above, or read `chunk.usage` from them.
 
 ## Tool calling
 
@@ -183,6 +199,17 @@ print(resp.choices[0].message.content)
 `POST /v1/search` runs a query through the enabled search engines (for example Tavily, Exa, Brave Search, Outcrawl or TinyFish) and returns `{ query, results, provider, engine }`. `GET /v1/search/engines` lists them and whether each is usable.
 
 **Custom search relays (#1777).** You can point search at your own relay instead of a catalog engine: in the dashboard, open **Keys → Add key → Custom provider** and pick **Web search**, or register it with `POST /api/media/custom` and `modality: "search"`, giving the relay's `baseUrl`, a `model` id, and an optional `apiKey` (omit it for a keyless local relay). The relay speaks the Tavily wire shape — `POST {base_url}/search` with `{ query, max_results }` — and returns `{ results: [{ title, url, content, score? }] }`. Registered relays are tried before every catalog engine, so a working relay always answers first; a down relay fails over to the catalog engines the same way any engine failure does.
+
+## Decisions (`POST /v1/decisions`, `POST /v1/systemone`)
+
+Decision models answer typed questions about a `state` instead of generating text. Send `{ model?, state, questions: { <id>: { type, instructions, criteria? } } }`, where `type` is `choice`, `noul` (yes/no) or `score`. The reply is `{ object: "decision", model, provider, answers: { <id>: … }, usage }`. `/v1/systemone` is the same endpoint under the System One name. `GET /v1/decisions/models` lists the models.
+
+**Custom decision endpoints (#1777, #2148).** You can point decisions at your own server: in the dashboard, open **Keys → Add key → Custom provider**, pick **Decision**, and set **Format**; or register it with `POST /api/media/custom`, `modality: "decision"`, the server's `baseUrl`, a `model` id, an optional `apiKey`, and `decisionFormat`:
+
+- `"decide"` (the default, and what every endpoint added before #2148 uses): `POST {base_url}/decide` with `{ model, prompt, choices, context }`, one call per question, answered with `{ decision, confidence?, reasoning? }`.
+- `"systemone"`: `POST {base_url}/systemone` with `{ model, state, questions }`, every question in one call, answered with `{ model?, answers, usage? }` in the same shape this endpoint returns. Use it for llama.cpp server, Ollama (0.35.0 and later) and LM Studio decision models, or to chain to another FreeLLMAPI. For LM Studio, the base URL is `http://localhost:1234/v1`.
+
+A reply counts only if it parses as a decision in the chosen format. An HTTP 200 with anything else (LM Studio answers a route it does not serve with 200 and an error body) fails over to the next decision model, and the error says to check the base URL or switch the format. The key check sends the same one-question decision: an endpoint that serves only decisions shows as failing with that message; one that also serves chat models keeps its status and shows the message under the key. A form submitted without `decisionFormat` keeps the stored format of a model already on record. See [Keyless decisions and typed extraction](../../decision-extraction.md) for the `/decide` details.
 
 ## Native Gemini API
 
@@ -352,6 +379,8 @@ curl http://localhost:3001/v1/embeddings \
 | `llama-nemotron-embed-vl-1b-v2` | 2048 | NVIDIA → OpenRouter |
 | `embeddinggemma-300m` | 768 | Cloudflare |
 
+`input_type` is optional. Asymmetric models (NVIDIA NeMo Retriever, a custom endpoint registered with an input type) embed queries and documents in different spaces: send `"input_type": "passage"` when you index documents and `"query"` when you search. `search_query` maps to `query`; `document` and `search_document` map to `passage`. Other values are ignored, and symmetric models never receive the field. Without it, NVIDIA gets `query` and a custom endpoint gets its stored value.
+
 The default family, per-provider toggles, and priorities live on the dashboard's **Models → Embeddings** page. Pick your family once and stick with it for a given vector store — that's the whole point of the family model.
 
 ## Anthropic / Claude clients
@@ -375,6 +404,8 @@ A **client-profile key** (`sk-cp-…`, see the dashboard's Profiles page) authen
 caller's `system` turn, exactly as on `/v1/chat/completions`.
 
 Claude model names map to your free pool on the **Keys → Anthropic** tab: each family (`default`, `opus`, `sonnet`, `haiku`) routes to `auto` (the router picks a free model) or a model you pin. `POST /v1/messages/count_tokens` and a content-negotiated `GET /v1/models` (Anthropic shape when `anthropic-version` is sent) are implemented too. Streaming, system prompts, tool use, and image input all translate across the same router as the OpenAI endpoints.
+
+> **Claude model names are labels.** Claude Code shows names such as "Opus" or "Sonnet", and the reply carries the `claude-*` name that the client asked for. With the default settings, a free model from your pool writes the answer, not a Claude model from Anthropic. You get a real Claude model only if you add a provider that serves one and pin a family to it on the **Keys → Anthropic** tab. To see which model answered, read the `X-Routed-Via` response header or look at **Recent calls** on the **Analytics** page of the dashboard.
 
 **Claude Code auto mode (#1589, #2011).** In auto mode, Claude Code asks the server to review tool calls: it sends a `safeguards` request field (type `dangerous_tool_use`) with an `anthropic-beta` value, and reads `safeguard_results` from the reply. Anthropic's server runs that review. FreeLLMAPI routes to non-Anthropic models, so the review cannot run here, and FreeLLMAPI does not invent verdicts.
 

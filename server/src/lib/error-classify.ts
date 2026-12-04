@@ -680,8 +680,23 @@ export function isModelNotFoundError(err: any): boolean {
   // added for #339 (Ollama Cloud "Gone"); prefer the structured status when present.
   if (err?.status === 404 || err?.status === 410) return true;
   const msg = (err?.message ?? '').toLowerCase();
-  return ((typeof err?.status !== 'number' || err.status === 0) && /\b(?:404|410)\b/.test(msg))
-    || msg.includes('not found') || msg.includes('no endpoints found') || msg.includes('gone')
+  // #2242: the status decides before the wording does. A structured status
+  // wins; a status-less error may still state one ("API error 503: ...").
+  let status = typeof err?.status === 'number' ? err.status : 0;
+  if (status === 0) {
+    const stated = msg.match(STATED_STATUS);
+    if (stated) status = Number(stated[1] ?? stated[2]);
+  }
+  if (status === 404 || status === 410) return true;
+  // The phrases below only count on a 4xx (some providers answer a stale model
+  // with a 400) or when no status is known. A 5xx or a 429 whose body happens
+  // to say "not found" is a provider or rate-limit failure, not a dead model,
+  // and must not skip the whole model (nor feed modelRetirementSignal).
+  if (status !== 0 && (status < 400 || status >= 500 || status === 429)) return false;
+  return (status === 0 && /\b(?:404|410)\b/.test(msg))
+    // No bare 'gone' substring: a 410 Gone is caught by its status above, and
+    // the word alone matched transport errors such as "socket gone".
+    || msg.includes('not found') || msg.includes('no endpoints found')
     // Some aggregators report a removed/stale model with a 400 (not a 404) whose
     // body reads "No model found: <id>", "model not found", "unknown model" or
     // "model does not exist" (#: Routeway 400 "No model found: llama-3.3-70b-instruct:free").
@@ -732,10 +747,26 @@ export function isAccountSuspendedError(err: any): boolean {
 // rather than trying it again with a sibling key. Distinct from a dead key —
 // validateKey returns false on 401/403, so the health checker disables genuinely
 // forbidden keys; a 403 reaching here is model-not-on-this-tier. See issue #256.
+const STANDALONE_403 = /(?<![\w.])403(?![\w.])/;
+
 export function isModelAccessForbiddenError(err: any): boolean {
-  if (err?.status === 403) return true;
+  let status = typeof err?.status === 'number' ? err.status : 0;
+  if (status === 403) return true;
+  if (status !== 0 && status !== 400 && status !== 401) return false;
+
   const msg = (err?.message ?? '').toLowerCase();
-  if (msg.includes('403') || msg.includes('forbidden')) return true;
+  if (status === 0) {
+    const stated = msg.match(STATED_STATUS);
+    if (stated) {
+      status = Number(stated[1] ?? stated[2]);
+      if (status === 403) return true;
+      if (status !== 400 && status !== 401) return false;
+    } else if (STANDALONE_403.test(msg)) {
+      return true;
+    }
+  }
+
+  if (msg.includes('forbidden')) return true;
   // Not every provider spells "this key may not use this model" as a 403 (issue
   // #618): observed live as a 400 whose body reads "user is not allowed to
   // access model kat-coder-pro-v2.5", and as plan-gate wordings like "action
@@ -746,8 +777,6 @@ export function isModelAccessForbiddenError(err: any): boolean {
   // phrasings that name access/permission to the MODEL. A bare "Bad Request",
   // a generic "Unauthorized" (which isKeyAuthError owns), or a parameter
   // rejection must keep their current classification.
-  const status = typeof err?.status === 'number' ? err.status : 0;
-  if (status !== 0 && status !== 400 && status !== 401) return false;
   return MODEL_ACCESS_DENIED_PHRASES.some(phrase => msg.includes(phrase));
 }
 
