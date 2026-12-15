@@ -23,6 +23,18 @@ export function GetKeyLink({ url }: { url: string }) {
   )
 }
 
+// Specialist platforms bill a real account, so the key form spells out the
+// one-line setup instead of leaving the user to infer it from the key format.
+export function SpecialistKeyHelp({ platform }: { platform: string }) {
+  if (platform === 'cloudinary') return <p className="text-xs text-muted-foreground">
+    Enable the free Image Generation add-on, then paste cloudinary://API_KEY:API_SECRET@CLOUD_NAME. Use a free environment without paid overages. 50 credits/month shared across image models.
+  </p>
+  if (platform === 'nyckel') return <p className="text-xs text-muted-foreground">
+    Copy Text Sentiment Analyzer into your account, then paste clientId:clientSecret:functionId. Use an account without paid overages. 100 free calls/month shared. Only explicit sentiment requests are sent.
+  </p>
+  return null
+}
+
 // Platform list fetched from server (GET /api/keys/platforms). Driven by the
 // provider registry: upstream hand-maintained providers + catalog auto-registered.
 // Falls back to a static list while the request is in flight.
