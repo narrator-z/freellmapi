@@ -128,7 +128,7 @@ Most agents configure themselves with one command that reads your live catalog, 
 npx freellmapi setup-claude --url http://localhost:3001 --api-key <unified-key>
 ```
 
-**[All supported agents and their setup commands →](docs/en/clients/02-supported-agents.md)** · [Per-tool recipes, MCP server and URL tokens →](docs/en/clients/01-agent-clients.md)
+**[All supported agents and their setup commands →](docs/en/clients/02-supported-agents.md)** · [Let your agent set it up (MCP) →](docs/en/clients/03-setup-mcp.md) · [Per-tool recipes, MCP server and URL tokens →](docs/en/clients/01-agent-clients.md)
 
 ## How it compares
 
@@ -162,6 +162,15 @@ The scope is deliberately narrow — see [what's not supported yet](docs/archite
 
 ## Quick start
 
+**Let your agent do it.** Add the setup MCP server, then say "Set up FreeLLMAPI for me". The agent installs the router, opens the page where you add free provider keys, and tests it. You approve each step, and your keys never go into the chat.
+
+```bash
+claude mcp add --scope user freellmapi -- npx -y freellmapi mcp   # Claude Code
+codex mcp add freellmapi -- npx -y freellmapi mcp                 # Codex CLI
+```
+
+[Other agents and all tools →](docs/en/clients/03-setup-mcp.md) Or install it yourself:
+
 **One-liner** (Docker required — sets up `~/freellmapi`, generates an encryption key, pulls the image, and starts the container):
 
 ```bash
@@ -192,7 +201,7 @@ For macOS 12 Monterey or later, choose **arm64 (Apple Silicon)** or **x64 (Intel
 
 ## Works with OpenAI-compatible clients
 
-Anything that can target an OpenAI-compatible base URL works: set it to `http://localhost:3001/v1` with the unified key from the dashboard. **Claude Code**, **Codex CLI**, **Cline / Roo Code**, **Continue** (including inline autocomplete), **Aider**, **opencode**, and **Cursor** each have a short recipe in **[Clients & coding agents →](docs/en/clients/01-agent-clients.md)** — and the router doubles as an MCP server your agents can introspect mid-session.
+Anything that can target an OpenAI-compatible base URL works: set it to `http://localhost:3001/v1` with the unified key from the dashboard. **Claude Code**, **Codex CLI**, **Cline / Roo Code**, **Continue** (including inline autocomplete), **Aider**, **opencode**, and **Cursor** each have a short recipe in **[Clients & coding agents →](docs/en/clients/01-agent-clients.md)** — and the router doubles as [its own MCP server](docs/en/clients/01-agent-clients.md#mcp-server) your agents can introspect mid-session at `/mcp`.
 
 The fastest setup is generated from the models available on your live server:
 
@@ -604,6 +613,13 @@ Contributors very welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for the dev lo
 <a href="https://github.com/mugursan"><img src="https://images.weserv.nl/?url=github.com/mugursan.png&w=40&h=40&fit=cover&mask=circle" width="40" alt="@mugursan" /></a>
 <a href="https://github.com/HazemKhaled"><img src="https://images.weserv.nl/?url=github.com/HazemKhaled.png&w=40&h=40&fit=cover&mask=circle" width="40" alt="@HazemKhaled" /></a>
 <a href="https://github.com/lesbekm"><img src="https://images.weserv.nl/?url=github.com/lesbekm.png&w=40&h=40&fit=cover&mask=circle" width="40" alt="@lesbekm" /></a>
+<a href="https://github.com/JVM87"><img src="https://images.weserv.nl/?url=github.com/JVM87.png&w=40&h=40&fit=cover&mask=circle" width="40" alt="@JVM87" /></a>
+<a href="https://github.com/myagizmaktav"><img src="https://images.weserv.nl/?url=github.com/myagizmaktav.png&w=40&h=40&fit=cover&mask=circle" width="40" alt="@myagizmaktav" /></a>
+<a href="https://github.com/mohammedayaan0510"><img src="https://images.weserv.nl/?url=github.com/mohammedayaan0510.png&w=40&h=40&fit=cover&mask=circle" width="40" alt="@mohammedayaan0510" /></a>
+<a href="https://github.com/knownasnaffy"><img src="https://images.weserv.nl/?url=github.com/knownasnaffy.png&w=40&h=40&fit=cover&mask=circle" width="40" alt="@knownasnaffy" /></a>
+<a href="https://github.com/kasajian"><img src="https://images.weserv.nl/?url=github.com/kasajian.png&w=40&h=40&fit=cover&mask=circle" width="40" alt="@kasajian" /></a>
+<a href="https://github.com/NoorAbdullah02"><img src="https://images.weserv.nl/?url=github.com/NoorAbdullah02.png&w=40&h=40&fit=cover&mask=circle" width="40" alt="@NoorAbdullah02" /></a>
+<a href="https://github.com/eltonaguiar"><img src="https://images.weserv.nl/?url=github.com/eltonaguiar.png&w=40&h=40&fit=cover&mask=circle" width="40" alt="@eltonaguiar" /></a>
 
 ## Disclaimer
 

@@ -22,6 +22,7 @@ interface SavedFusionConfig {
   models: string[]
   judge: string | null
   k: number
+  quorum?: number | null
   strategy: Strategy
   expose_panel: boolean
 }
@@ -114,18 +115,20 @@ export default function FusionPage() {
     models,
     judge: judge === JUDGE_AUTO ? null : judge,
     k: Math.min(Math.max(k || 1, 1), maxK),
+    quorum: data?.config.quorum ?? null,
     strategy,
     expose_panel: exposePanel,
   }
 
-  const hasChanges = !!data && (
-    data.config.mode !== mode ||
-    data.config.strategy !== strategy ||
-    data.config.expose_panel !== exposePanel ||
-    data.config.k !== k ||
-    (data.config.judge ?? null) !== (judge === JUDGE_AUTO ? null : judge) ||
-    JSON.stringify(data.config.models) !== JSON.stringify(models)
-  )
+  const hasChanges = !!data && JSON.stringify({
+    mode: data.config.mode,
+    models: data.config.models,
+    judge: data.config.judge ?? null,
+    k: data.config.k,
+    quorum: data.config.quorum ?? null,
+    strategy: data.config.strategy,
+    expose_panel: data.config.expose_panel,
+  }) !== JSON.stringify(draft)
 
   // Saved panel members the picker no longer lists: the model was turned off,
   // lost its key, or is now part of a unified model. They stay in the saved

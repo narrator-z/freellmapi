@@ -73,6 +73,7 @@
     "reauthProxyTitle": "Pro změnu proxy zadejte své heslo"
   },
   "common": {
+    "add": "Přidat",
     "save": "Uložit",
     "saving": "Ukládám...",
     "cancel": "Zrušit",
@@ -351,6 +352,11 @@
     "cooldownCeiling10m": "10 minut",
     "cooldownCeiling1h": "1 hodina",
     "cooldownCeiling6h": "6 hodin",
+    "maxConcurrencyPerKey": "Max. souběžných požadavků na klíč",
+    "maxConcurrencyPerKeyHint": "Kolik požadavků může jeden klíč zpracovávat současně. Když je klíč obsazený, odpoví jiný volný model. Pokud žádný není volný, požadavek čeká až 30 sekund.",
+    "maxConcurrencyPerKeyDefault": "Výchozí",
+    "maxConcurrencyPerKeyUnlimited": "Neomezeno",
+    "maxConcurrencyPerKeyAdd": "Omezit jednoho poskytovatele",
     "moreOptions": "Další možnosti",
     "peakActive": "(špička)",
     "peakActiveHint": "Úprava pro špičku je právě aktivní, takže tohle nejsou váhy samotné předvolby: 60 % váhy rychlosti se přesunulo na spolehlivost.",
@@ -474,6 +480,8 @@
     "anthropicSave": "Mapování ukládání",
     "anthropicSaved": "Zachráněno",
     "anthropicNote": "Anthropic klienti si ponechají vestavěná Claude modelová jména; Výše uvedené mapování určuje, jak každý z nich směruje do vašeho poolu.",
+    "anthropicRefuse": "Odmítat názvy Claude bez modelu",
+    "anthropicRefuseHint": "Když je rodina výše nastavena na Auto, vrátí chybu místo odpovědi jiného modelu.",
     "familyDefault": "Výchozí stav",
     "familyOpus": "Opus",
     "familySonnet": "Sonet",
@@ -492,6 +500,10 @@
     "ollamaKeyRequired": "Vyžadován API klíč",
     "claudeAliases": "Aliasy zjišťování pro Claude Code",
     "claudeAliasesHint": "Zpřístupněte aliasy claude/<model>, aby výběr modelů brány mohl vypsat katalog.",
+    "allowedWebsitesTitle": "Povolené weby",
+    "allowedWebsitesDesc": "Tyto weby mohou volat tento server z prohlížeče. Stále potřebují váš klíč API.",
+    "requestLimitTitle": "Limit požadavků",
+    "requestLimitDesc": "Počet požadavků za minutu z jedné IP adresy. 0 znamená bez limitu.",
     "mcpServer": "Server MCP",
     "mcpServerHint": "Zpřístupní endpoint /mcp agentním klientům. Nové instalace začínají vypnuté.",
     "urlTokensTitle": "Odvolatelné URL tokeny",
@@ -783,6 +795,8 @@
     "testThrottled": "Před dalším testem tohoto modelu počkejte {seconds} s.",
     "noModelsForProvider": "Pro tohoto poskytovatele nejsou nakonfigurovány žádné modely.",
     "testModels": "Otestovat modely",
+    "dailyRequestCapLabel": "Denní limit požadavků",
+    "dailyTokenCapLabel": "Denní limit tokenů",
     "monthlyRequestCapLabel": "Měsíční limit požadavků",
     "monthlyTokenCapLabel": "Měsíční limit tokenů",
     "capUnlimitedPlaceholder": "Neomezeno",
@@ -877,7 +891,9 @@
       "intro": "Připojte kódovací nástroje k jedné bráně bezplatných modelů s generovanou konfigurací a bezpečným zálohováním.",
       "all": "Agenti",
       "find": "Search",
-      "cursor": "The AI-first editor; it calls through Cursor's cloud, so it needs a public URL."
+      "cursor": "The AI-first editor; it calls through Cursor's cloud, so it needs a public URL.",
+      "shared": "Desktopová aplikace ChatGPT používá stejné nastavení, takže také přejde na FreeLLMAPI. Tady to můžete kdykoli vrátit zpět.",
+      "undone": "Vaše předchozí nastavení je zpět. Pokud jsou {name} a desktopová aplikace ChatGPT otevřené, restartujte je."
     },
     "descriptions": {
       "claude": "Anthropic's terminal agent: it plans, edits files, and runs commands in your repo.",
@@ -1500,5 +1516,16 @@
     "keyPausedUntil": "Pozastaveno do {time}",
     "keyPaused": "Pozastaveno kvůli limitům",
     "groupPaused": "{count} pozastaveno"
+  },
+  "agentLink": {
+    "title": "Připojit agenta",
+    "body": "{client} na tomto počítači chce používat váš router FreeLLMAPI.",
+    "code": "Zkontrolujte, že váš agent zobrazuje stejný kód:",
+    "access": "Schválením získá váš jednotný klíč API a zapne se server MCP. Klíče poskytovatelů neuvidí.",
+    "approve": "Schválit",
+    "deny": "Zamítnout",
+    "approved": "Připojeno. Pokračujte zpět ve svém agentovi.",
+    "denied": "Žádost byla zamítnuta. Nic nebylo sdíleno.",
+    "expired": "Tato žádost vypršela nebo už byla použita. Požádejte agenta, aby se připojil znovu."
   }
 }

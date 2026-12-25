@@ -73,6 +73,7 @@
     "reauthProxyTitle": "Introduce tu contraseña para cambiar el proxy"
   },
   "common": {
+    "add": "Añadir",
     "save": "Guardar",
     "saving": "Guardando…",
     "cancel": "Cancelar",
@@ -351,6 +352,11 @@
     "cooldownCeiling10m": "10 minutos",
     "cooldownCeiling1h": "1 hora",
     "cooldownCeiling6h": "6 horas",
+    "maxConcurrencyPerKey": "Máximo de solicitudes en curso por clave",
+    "maxConcurrencyPerKeyHint": "Cuántas solicitudes puede atender una clave a la vez. Si la clave está ocupada, responde otro modelo libre. Si no hay ninguno, la solicitud espera hasta 30 segundos.",
+    "maxConcurrencyPerKeyDefault": "Predeterminada",
+    "maxConcurrencyPerKeyUnlimited": "Ilimitado",
+    "maxConcurrencyPerKeyAdd": "Limitar un proveedor",
     "moreOptions": "Más opciones",
     "peakActive": "(horas punta)",
     "peakActiveHint": "El ajuste de horas punta está activo ahora mismo, así que estos no son los pesos propios del preajuste: el 60 % del peso de velocidad se ha trasladado a fiabilidad.",
@@ -474,6 +480,8 @@
     "anthropicSave": "Guardar asignación",
     "anthropicSaved": "Guardado",
     "anthropicNote": "Los clientes de Anthropic conservan sus nombres de modelos Claude integrados; la asignación de arriba decide cómo se enruta cada uno hacia tu grupo.",
+    "anthropicRefuse": "Rechazar nombres de Claude sin modelo",
+    "anthropicRefuseHint": "Si una familia de arriba está en Auto, devuelve un error en lugar de una respuesta de otro modelo.",
     "familyDefault": "Predeterminado",
     "familyOpus": "Opus",
     "familySonnet": "Sonnet",
@@ -492,6 +500,10 @@
     "ollamaKeyRequired": "Se requiere clave de API",
     "claudeAliases": "Alias de detección de Claude Code",
     "claudeAliasesHint": "Expón alias claude/<model> para que el selector de modelos del gateway pueda listar el catálogo.",
+    "allowedWebsitesTitle": "Sitios web permitidos",
+    "allowedWebsitesDesc": "Estos sitios web pueden llamar a este servidor desde un navegador. Siguen necesitando tu clave de API.",
+    "requestLimitTitle": "Límite de solicitudes",
+    "requestLimitDesc": "Solicitudes por minuto desde una dirección IP. 0 significa sin límite.",
     "mcpServer": "Servidor MCP",
     "mcpServerHint": "Expone el endpoint /mcp a los clientes de agentes. Las instalaciones nuevas empiezan desactivado.",
     "urlTokensTitle": "Tokens de URL revocables",
@@ -783,6 +795,8 @@
     "testThrottled": "Espere {seconds}s antes de probar este modelo de nuevo.",
     "noModelsForProvider": "No hay modelos configurados para este proveedor.",
     "testModels": "Probar modelos",
+    "dailyRequestCapLabel": "Límite diario de solicitudes",
+    "dailyTokenCapLabel": "Límite diario de tokens",
     "monthlyRequestCapLabel": "Límite mensual de solicitudes",
     "monthlyTokenCapLabel": "Límite mensual de tokens",
     "capUnlimitedPlaceholder": "Ilimitado",
@@ -877,7 +891,9 @@
       "intro": "Conecta herramientas de programación a un único gateway de modelos gratuitos con configuración generada y respaldo seguro.",
       "all": "Agentes",
       "find": "Search",
-      "cursor": "El editor centrado en la IA; pasa por la nube de Cursor, así que necesita una URL pública."
+      "cursor": "El editor centrado en la IA; pasa por la nube de Cursor, así que necesita una URL pública.",
+      "shared": "La aplicación de escritorio de ChatGPT usa esta misma configuración, así que también pasa a FreeLLMAPI. Puedes deshacerlo aquí cuando quieras.",
+      "undone": "Se ha recuperado tu configuración anterior. Reinicia {name} y la aplicación de escritorio de ChatGPT si están abiertas."
     },
     "descriptions": {
       "claude": "El agente de terminal de Anthropic: planifica, edita archivos y ejecuta comandos en tu repositorio.",
@@ -1500,5 +1516,16 @@
     "keyPausedUntil": "En pausa hasta las {time}",
     "keyPaused": "En pausa por límites gratuitos",
     "groupPaused": "{count} en pausa"
+  },
+  "agentLink": {
+    "title": "Conectar un agente",
+    "body": "{client}, en este equipo, quiere usar tu router FreeLLMAPI.",
+    "code": "Comprueba que tu agente muestra el mismo código:",
+    "access": "Al aprobarlo recibe tu clave API unificada y se activa el servidor MCP. No puede ver tus claves de proveedores.",
+    "approve": "Aprobar",
+    "deny": "Rechazar",
+    "approved": "Conectado. Vuelve a tu agente para continuar.",
+    "denied": "Solicitud rechazada. No se compartió nada.",
+    "expired": "Esta solicitud caducó o ya se usó. Pide a tu agente que se conecte de nuevo."
   }
 }

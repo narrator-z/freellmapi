@@ -26,6 +26,9 @@ export function GetKeyLink({ url }: { url: string }) {
 // Specialist platforms bill a real account, so the key form spells out the
 // one-line setup instead of leaving the user to infer it from the key format.
 export function SpecialistKeyHelp({ platform }: { platform: string }) {
+  if (platform === 'apiverve') return <p className="text-xs text-muted-foreground">
+    Paste your apv_ API key. The Free plan shares 200 credits/month across APIs. Embeddings accept up to four texts per request. Sentiment is explicit only.
+  </p>
   if (platform === 'cloudinary') return <p className="text-xs text-muted-foreground">
     Enable the free Image Generation add-on, then paste cloudinary://API_KEY:API_SECRET@CLOUD_NAME. Use a free environment without paid overages. 50 credits/month shared across image models.
   </p>
@@ -102,7 +105,6 @@ const FALLBACK_PLATFORMS: PlatformEntry[] = [
   { value: 'airforce', label: 'Api.Airforce (daily free requests; 1 per minute)', url: 'https://api.airforce' },
   { value: 'dreamprompting', label: 'DreamPrompting (rolling 24h free tokens and requests)', url: 'https://dreamprompting.com' },
   { value: 'waterfall', label: 'Waterfall (community free models)', url: 'https://getwaterfall.org', hidden: true },
-  { value: 'logfare', label: 'Logfare (fair-use free models)', url: 'https://logfare.ai' },
   { value: 'bai', label: 'B.AI (promotional free model)', url: 'https://b.ai' },
   { value: 'radeon', label: 'AMD Radeon Cloud (free shared models)', url: 'https://developer.amd.com.cn/radeon/tokenfactory' },
   { value: 'nvidia', label: 'NVIDIA NIM', url: 'https://build.nvidia.com/settings/api-keys' },

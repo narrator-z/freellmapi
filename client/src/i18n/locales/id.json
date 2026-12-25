@@ -73,6 +73,7 @@
     "reauthProxyTitle": "Masukkan kata sandi untuk mengubah proxy"
   },
   "common": {
+    "add": "Tambah",
     "save": "Simpan",
     "saving": "Menyimpan…",
     "cancel": "Batalkan",
@@ -351,6 +352,11 @@
     "cooldownCeiling10m": "10 menit",
     "cooldownCeiling1h": "1 jam",
     "cooldownCeiling6h": "6 jam",
+    "maxConcurrencyPerKey": "Maks. permintaan simultan per kunci",
+    "maxConcurrencyPerKeyHint": "Jumlah permintaan yang boleh dijalankan satu kunci secara bersamaan. Jika kunci sibuk, model lain yang bebas menjawab. Jika tidak ada, permintaan menunggu hingga 30 detik.",
+    "maxConcurrencyPerKeyDefault": "Bawaan",
+    "maxConcurrencyPerKeyUnlimited": "Tanpa batas",
+    "maxConcurrencyPerKeyAdd": "Batasi satu penyedia",
     "moreOptions": "Opsi lainnya",
     "peakActive": "(jam sibuk)",
     "peakActiveHint": "Penyesuaian jam sibuk sedang aktif, jadi ini bukan bobot preset itu sendiri: 60% bobot kecepatan telah dipindahkan ke keandalan.",
@@ -474,6 +480,8 @@
     "anthropicSave": "Simpan pemetaan",
     "anthropicSaved": "Disimpan",
     "anthropicNote": "Klien Anthropic tetap menggunakan nama model Claude bawaannya; pemetaan di atas menentukan bagaimana masing-masing rute masuk ke kumpulan Anda.",
+    "anthropicRefuse": "Tolak nama Claude tanpa model",
+    "anthropicRefuseHint": "Jika keluarga di atas disetel ke Otomatis, kembalikan galat, bukan jawaban dari model lain.",
     "familyDefault": "Bawaan",
     "familyOpus": "Karya",
     "familySonnet": "Soneta",
@@ -492,6 +500,10 @@
     "ollamaKeyRequired": "Perlu kunci API",
     "claudeAliases": "Alias penemuan Claude Code",
     "claudeAliasesHint": "Ekspos alias claude/<model> agar pemilih model gateway dapat menampilkan daftar katalog.",
+    "allowedWebsitesTitle": "Situs web yang diizinkan",
+    "allowedWebsitesDesc": "Situs web ini dapat memanggil server ini dari browser. Situs tersebut tetap memerlukan kunci API Anda.",
+    "requestLimitTitle": "Batas permintaan",
+    "requestLimitDesc": "Permintaan per menit dari satu alamat IP. 0 berarti tanpa batas.",
     "mcpServer": "Server MCP",
     "mcpServerHint": "Membuka endpoint /mcp untuk klien agen. Instalasi baru dimulai dalam keadaan nonaktif.",
     "urlTokensTitle": "Token URL yang dapat dicabut",
@@ -783,6 +795,8 @@
     "testThrottled": "Harap tunggu {seconds} detik sebelum menguji model ini lagi.",
     "noModelsForProvider": "Tidak ada model yang dikonfigurasi untuk penyedia ini.",
     "testModels": "Uji model",
+    "dailyRequestCapLabel": "Batas permintaan harian",
+    "dailyTokenCapLabel": "Batas token harian",
     "monthlyRequestCapLabel": "Batas permintaan bulanan",
     "monthlyTokenCapLabel": "Batas token bulanan",
     "capUnlimitedPlaceholder": "Tanpa batas",
@@ -877,7 +891,9 @@
       "intro": "Hubungkan alat coding ke satu gateway model gratis dengan konfigurasi yang dihasilkan otomatis dan aman untuk dicadangkan.",
       "all": "Agen",
       "find": "Search",
-      "cursor": "Penyunting yang mengutamakan AI; lewat awan Cursor, jadi perlu URL publik."
+      "cursor": "Penyunting yang mengutamakan AI; lewat awan Cursor, jadi perlu URL publik.",
+      "shared": "Aplikasi desktop ChatGPT memakai pengaturan yang sama, jadi aplikasi itu juga beralih ke FreeLLMAPI. Anda dapat mengurungkannya di sini kapan saja.",
+      "undone": "Pengaturan Anda sebelumnya sudah kembali. Mulai ulang {name} dan aplikasi desktop ChatGPT jika sedang terbuka."
     },
     "descriptions": {
       "claude": "Agen terminal dari Anthropic: merencanakan, menyunting berkas, dan menjalankan perintah di repositori Anda.",
@@ -1500,5 +1516,16 @@
     "keyPausedUntil": "Dijeda hingga {time}",
     "keyPaused": "Dijeda karena batas gratis",
     "groupPaused": "{count} dijeda"
+  },
+  "agentLink": {
+    "title": "Hubungkan agen",
+    "body": "{client} di komputer ini ingin menggunakan router FreeLLMAPI Anda.",
+    "code": "Pastikan agen Anda menampilkan kode yang sama:",
+    "access": "Jika disetujui, agen menerima kunci API terpadu Anda dan server MCP diaktifkan. Agen tidak dapat melihat kunci penyedia Anda.",
+    "approve": "Setujui",
+    "deny": "Tolak",
+    "approved": "Terhubung. Kembali ke agen Anda untuk melanjutkan.",
+    "denied": "Permintaan ditolak. Tidak ada yang dibagikan.",
+    "expired": "Permintaan ini kedaluwarsa atau sudah digunakan. Minta agen Anda untuk menghubungkan lagi."
   }
 }

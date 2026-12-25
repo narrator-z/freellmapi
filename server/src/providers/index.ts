@@ -65,7 +65,6 @@ import { LucidityProvider } from './lucidity.js';
 import { AirforceProvider } from './airforce.js';
 import { DreamPromptingProvider } from './dreamprompting.js';
 import { WaterfallProvider } from './waterfall.js';
-import { LogfareProvider } from './logfare.js';
 import { BeatApiProvider } from './beatapi.js';
 import { ApinexProvider } from './apinex.js';
 import { OnomeoProvider } from './onomeo.js';
@@ -203,6 +202,7 @@ register(new RimeProvider());
 register(new SpeechFlowProvider());
 register(new SpecialistProvider('cloudinary', 'Cloudinary'));
 register(new SpecialistProvider('nyckel', 'Nyckel'));
+register(new SpecialistProvider('apiverve', 'APIVerve'));
 register(new SpecialistProvider('replicavox', 'Replicavox'));
 register(new SttAiProvider());
 register(new MeldportProvider());
@@ -220,7 +220,6 @@ register(new LucidityProvider());
 register(new AirforceProvider());
 register(new DreamPromptingProvider());
 register(new WaterfallProvider());
-register(new LogfareProvider());
 
 // B.AI — OpenAI-compatible gateway. Provider support is first-class, but the
 // only free catalog row currently published is a limited-time 0-credit promo;

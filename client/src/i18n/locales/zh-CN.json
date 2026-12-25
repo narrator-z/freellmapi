@@ -73,6 +73,7 @@
     "reauthProxyTitle": "输入密码以更改代理"
   },
   "common": {
+    "add": "添加",
     "save": "保存",
     "saving": "保存中…",
     "cancel": "取消",
@@ -351,6 +352,11 @@
     "cooldownCeiling10m": "10 分钟",
     "cooldownCeiling1h": "1 小时",
     "cooldownCeiling6h": "6 小时",
+    "maxConcurrencyPerKey": "每个密钥的最大在途请求数",
+    "maxConcurrencyPerKeyHint": "一个密钥可同时处理的请求数。密钥已满时，由其他空闲模型回答；如果都不空闲，请求最多等待 30 秒。",
+    "maxConcurrencyPerKeyDefault": "默认",
+    "maxConcurrencyPerKeyUnlimited": "无限制",
+    "maxConcurrencyPerKeyAdd": "限制某个提供商",
     "moreOptions": "更多选项",
     "peakActive": "（高峰时段）",
     "peakActiveHint": "高峰时段调整当前已生效，因此这些不是预设本身的权重：60% 的速度权重已转移到可靠性上。",
@@ -474,6 +480,8 @@
     "anthropicSave": "保存映射",
     "anthropicSaved": "已保存",
     "anthropicNote": "Anthropic 客户端会保留其内置的 Claude 模型名称；上方的映射决定每个名称如何路由到您的资源池。",
+    "anthropicRefuse": "拒绝未指定模型的 Claude 名称",
+    "anthropicRefuseHint": "当上面的某个系列设为“自动”时，返回错误，而不是由其他模型作答。",
     "familyDefault": "默认",
     "familyOpus": "Opus",
     "familySonnet": "Sonnet",
@@ -492,6 +500,10 @@
     "ollamaKeyRequired": "需要 API 密钥",
     "claudeAliases": "Claude Code 发现别名",
     "claudeAliasesHint": "公开 claude/<model> 别名，以便网关模型选择器列出目录。",
+    "allowedWebsitesTitle": "允许的网站",
+    "allowedWebsitesDesc": "这些网站可以从浏览器调用此服务器。它们仍然需要您的 API 密钥。",
+    "requestLimitTitle": "请求限制",
+    "requestLimitDesc": "单个 IP 地址每分钟的请求数。0 表示不限制。",
     "mcpServer": "MCP 服务器",
     "mcpServerHint": "向智能体客户端开放 /mcp 端点。新安装默认关闭。",
     "urlTokensTitle": "可撤销的 URL 令牌",
@@ -783,6 +795,8 @@
     "testThrottled": "请等待 {seconds} 秒后再测试此模型。",
     "noModelsForProvider": "此提供方尚未配置任何模型。",
     "testModels": "测试模型",
+    "dailyRequestCapLabel": "每日请求上限",
+    "dailyTokenCapLabel": "每日词元上限",
     "monthlyRequestCapLabel": "每月请求上限",
     "monthlyTokenCapLabel": "每月词元上限",
     "capUnlimitedPlaceholder": "无限制",
@@ -877,7 +891,9 @@
       "intro": "通过生成的、可安全备份的配置，将编程工具连接到一个免费模型网关。",
       "all": "智能体",
       "find": "搜索",
-      "cursor": "以 AI 为核心的编辑器，请求走 Cursor 云端，因此需要公网 URL。"
+      "cursor": "以 AI 为核心的编辑器，请求走 Cursor 云端，因此需要公网 URL。",
+      "shared": "ChatGPT 桌面应用使用同一份设置，因此也会切换到 FreeLLMAPI。你可以随时在这里撤销。",
+      "undone": "之前的设置已恢复。如果 {name} 和 ChatGPT 桌面应用正在运行，请重新启动。"
     },
     "descriptions": {
       "claude": "Anthropic 的终端智能体，会在您的仓库里规划、改文件、跑命令。",
@@ -1500,5 +1516,16 @@
     "keyPausedUntil": "暂停至 {time}",
     "keyPaused": "因免费额度暂停",
     "groupPaused": "{count} 个已暂停"
+  },
+  "agentLink": {
+    "title": "连接智能体",
+    "body": "这台电脑上的 {client} 想使用您的 FreeLLMAPI 路由器。",
+    "code": "请确认您的智能体显示相同的代码：",
+    "access": "批准后，它将获得您的统一 API 密钥，并开启 MCP 服务器。它无法查看您的提供方密钥。",
+    "approve": "批准",
+    "deny": "拒绝",
+    "approved": "已连接。请返回您的智能体继续操作。",
+    "denied": "已拒绝请求。未共享任何内容。",
+    "expired": "此请求已过期或已被使用。请让您的智能体重新连接。"
   }
 }
